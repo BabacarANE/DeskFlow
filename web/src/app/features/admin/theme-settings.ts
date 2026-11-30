@@ -68,8 +68,8 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, FieldError, StatusMessage],
   template: `
-    <section class="card space-y-5" aria-labelledby="theme-title">
-      <h2 id="theme-title" class="text-xl font-semibold">Thème de l’entreprise</h2>
+    <section class="space-y-5" aria-labelledby="theme-title">
+      <h2 id="theme-title" class="section-title">Thème de l’entreprise</h2>
       <p id="theme-instruction" class="font-medium">
         Choisissez deux couleurs discrètes et une couleur qui claque.
       </p>
@@ -82,7 +82,7 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
           <app-status-message kind="error" [message]="loadError()" (retry)="load()" />
         }
         @default {
-          <div class="grid gap-6 lg:grid-cols-2">
+          <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-2">
             <form
               [formGroup]="form"
               (ngSubmit)="save()"
@@ -91,13 +91,13 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
               aria-describedby="theme-instruction"
             >
               @for (spec of colors; track spec.field) {
-                <fieldset class="space-y-2">
-                  <legend class="text-sm font-medium">{{ spec.label }}</legend>
-                  <p class="text-sm text-ink-muted">{{ spec.hint }}</p>
+                <fieldset class="space-y-2 border-t border-line pt-3">
+                  <legend class="float-left w-full text-sm font-semibold">{{ spec.label }}</legend>
+                  <p class="clear-left text-[0.8125rem] text-ink-muted">{{ spec.hint }}</p>
                   <div class="flex flex-wrap items-start gap-3">
                     <input
                       type="color"
-                      class="h-11 w-14 cursor-pointer rounded-md border border-line bg-card p-1"
+                      class="h-11 w-14 cursor-pointer rounded-md border border-line-strong bg-card p-1 lg:h-10"
                       [value]="picker(spec.field)"
                       [attr.aria-label]="'Sélecteur de couleur : ' + spec.label"
                       (input)="pick(spec.field, $event)"
@@ -128,13 +128,9 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
               }
 
               @if (warnings().length > 0) {
-                <div
-                  class="rounded-md border border-line bg-primary-soft p-3 text-sm"
-                  role="status"
-                  aria-label="Avertissements"
-                >
+                <div class="notice" role="status" aria-label="Avertissements">
                   <p class="font-medium">Avertissement (vous pouvez tout de même enregistrer)</p>
-                  <ul class="mt-1 list-disc pl-5">
+                  <ul class="mt-1 list-disc pl-5 font-normal">
                     @for (warning of warnings(); track warning) {
                       <li>{{ warning }}</li>
                     }
@@ -142,23 +138,17 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
                 </div>
               }
 
-              <p class="text-sm text-ink-muted">
+              <p class="hint tabular-nums">
                 Contraste entre l’accent et le fond : {{ ratioLabel() }}.
               </p>
 
               @if (formError(); as message) {
-                <p
-                  class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                  role="alert"
-                >
+                <p class="notice" role="alert">
                   {{ message }}
                 </p>
               }
               @if (savedMessage(); as message) {
-                <p
-                  class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                  role="status"
-                >
+                <p class="notice" role="status">
                   {{ message }}
                 </p>
               }
@@ -194,36 +184,37 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
             </form>
 
             <div class="space-y-2">
-              <h3 class="text-sm font-medium" id="theme-preview-title">Aperçu en direct</h3>
+              <h3 class="text-sm font-semibold" id="theme-preview-title">Aperçu en direct</h3>
               <div
-                class="theme-scope overflow-hidden rounded-lg border border-line"
+                class="theme-scope overflow-hidden rounded-panel border border-line-strong"
                 role="group"
                 aria-labelledby="theme-preview-title"
                 aria-describedby="theme-preview-help"
                 [style]="previewVariables()"
               >
-                <div aria-hidden="true">
-                  <div class="flex items-center gap-3 bg-primary px-4 py-3 text-(--on-primary)">
-                    <span class="font-semibold">DeskFlow</span>
-                    <span class="text-sm">Tickets</span>
+                <div aria-hidden="true" class="grid grid-cols-[7rem_minmax(0,1fr)]">
+                  <div class="flex flex-col gap-1 bg-primary px-2 py-3 text-(--on-primary)">
+                    <span class="mb-2 px-2 font-display text-sm font-semibold">DeskFlow</span>
+                    <span class="rounded-md bg-card px-2 py-1 text-xs font-medium text-ink">
+                      Tickets
+                    </span>
+                    <span class="px-2 py-1 text-xs font-medium">Administration</span>
                   </div>
-                  <ul class="space-y-2 p-4">
-                    <li class="flex items-center gap-2 rounded-md border border-line bg-card p-3">
-                      <span class="flex-1 text-sm font-medium">Impossible de se connecter</span>
-                      <span class="badge-accent rounded-full px-2.5 py-0.5 text-xs font-medium">
-                        Urgente
-                      </span>
-                    </li>
-                    <li class="flex items-center gap-2 rounded-md border border-line bg-card p-3">
-                      <span class="flex-1 text-sm font-medium">Écran qui scintille</span>
-                      <span class="badge">Ouvert</span>
-                    </li>
-                    <li class="flex items-center gap-2 rounded-md border border-line bg-card p-3">
-                      <span class="flex-1 text-sm font-medium">Mot de passe oublié</span>
-                      <span class="badge badge-muted">Résolu</span>
-                    </li>
-                  </ul>
-                  <div class="px-4 pb-4">
+                  <div class="min-w-0 space-y-3 p-3">
+                    <ul class="rows">
+                      <li class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
+                        <span class="text-[0.8125rem] font-medium">Impossible de se connecter</span>
+                        <span class="badge badge-accent">Urgente</span>
+                      </li>
+                      <li class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
+                        <span class="text-[0.8125rem] font-medium">Écran qui scintille</span>
+                        <span class="badge">Ouvert</span>
+                      </li>
+                      <li class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2">
+                        <span class="text-[0.8125rem] font-medium">Mot de passe oublié</span>
+                        <span class="badge badge-muted">Résolu</span>
+                      </li>
+                    </ul>
                     <span class="btn btn-accent">Nouveau ticket</span>
                   </div>
                 </div>

@@ -9,15 +9,16 @@ import { authErrorMessage } from './auth-errors';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <section class="mx-auto max-w-md space-y-4" aria-labelledby="callback-title">
-      <h1 id="callback-title" class="text-2xl font-semibold">Connexion</h1>
+    <section class="flex max-w-md flex-col gap-5 py-4" aria-labelledby="callback-title">
+      <p class="brand">DeskFlow</p>
+      <h1 id="callback-title" class="page-title">Connexion</h1>
       @if (error(); as message) {
-        <div class="card space-y-4" role="alert">
+        <div class="section flex flex-col items-start" role="alert">
           <p class="font-medium">{{ message }}</p>
           <a routerLink="/login" class="btn btn-secondary">Retour à la connexion</a>
         </div>
       } @else {
-        <p class="text-ink-muted" role="status">Connexion en cours…</p>
+        <p class="meta" role="status">Connexion en cours…</p>
       }
     </section>
   `,

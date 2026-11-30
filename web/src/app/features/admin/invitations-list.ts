@@ -17,19 +17,17 @@ const PAGE_SIZE = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, ReactiveFormsModule, FieldError, Pager, StatusMessage],
   template: `
-    <section class="card space-y-6" aria-labelledby="invitations-title">
-      <h2 id="invitations-title" class="text-xl font-semibold">Invitations</h2>
+    <section class="space-y-5" aria-labelledby="invitations-title">
+      <h2 id="invitations-title" class="section-title">Invitations</h2>
 
       <form
-        class="grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-start"
+        class="grid max-w-3xl gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-start"
         [formGroup]="form"
         (ngSubmit)="submit()"
         novalidate
       >
         <div>
-          <label for="invitation-email" class="mb-1 block text-sm font-medium">
-            Adresse e-mail
-          </label>
+          <label for="invitation-email" class="label"> Adresse e-mail </label>
           <input
             id="invitation-email"
             type="email"
@@ -40,7 +38,7 @@ const PAGE_SIZE = 20;
           <app-field-error [control]="form.controls.email" />
         </div>
         <div>
-          <label for="invitation-role" class="mb-1 block text-sm font-medium">Rôle</label>
+          <label for="invitation-role" class="label">Rôle</label>
           <select id="invitation-role" class="field" formControlName="role">
             @for (role of roles; track role) {
               <option [value]="role">{{ roleLabels[role] }}</option>
@@ -51,18 +49,12 @@ const PAGE_SIZE = 20;
       </form>
 
       @if (formError(); as message) {
-        <p
-          class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-          role="alert"
-        >
+        <p class="notice" role="alert">
           {{ message }}
         </p>
       }
       @if (success(); as message) {
-        <p
-          class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-          role="status"
-        >
+        <p class="notice" role="status">
           {{ message }}
         </p>
       }
@@ -95,15 +87,15 @@ const PAGE_SIZE = 20;
                 <tbody>
                   @for (invitation of invitations(); track invitation.id) {
                     <tr>
-                      <td>{{ invitation.email }}</td>
+                      <td class="break-words">{{ invitation.email }}</td>
                       <td>{{ roleLabels[invitation.role] }}</td>
                       <td>
                         <span class="badge" [class.badge-muted]="invitation.status !== 'Pending'">
                           {{ statusLabels[invitation.status] }}
                         </span>
                       </td>
-                      <td>{{ invitation.expiresAt | date: 'dd/MM/yyyy' }}</td>
-                      <td class="text-right">
+                      <td class="mono">{{ invitation.expiresAt | date: 'dd/MM/yyyy' }}</td>
+                      <td class="whitespace-nowrap text-right">
                         @if (invitation.status === 'Pending') {
                           @if (confirmId() === invitation.id) {
                             <button

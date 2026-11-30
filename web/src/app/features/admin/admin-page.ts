@@ -21,23 +21,19 @@ export const ADMIN_TABS: { id: AdminTab; label: string }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [UsersList, InvitationsList, CategoriesAdmin, SlaSettings, ThemeSettings],
   template: `
-    <div class="space-y-6">
-      <h1 class="text-2xl font-semibold">Administration de l’entreprise</h1>
+    <div class="page">
+      <h1 class="page-title">Administration de l’entreprise</h1>
 
-      <div class="overflow-x-auto">
-        <div
-          role="tablist"
-          aria-label="Rubriques d’administration"
-          class="flex gap-1 border-b border-line"
-        >
+      <div class="overflow-x-auto border-b border-line">
+        <div role="tablist" aria-label="Rubriques d’administration" class="flex gap-1">
           @for (tab of tabs; track tab.id) {
             <button
               type="button"
               role="tab"
-              class="min-h-11 whitespace-nowrap border-b-4 px-4 py-2 text-sm font-medium"
+              class="min-h-11 cursor-pointer whitespace-nowrap border-b-[3px] px-3 text-sm font-medium hover:bg-hover focus-visible:-outline-offset-2 active:bg-primary-soft lg:min-h-10"
               [class.border-transparent]="active() !== tab.id"
               [class.border-ink]="active() === tab.id"
-              [class.bg-primary-soft]="active() === tab.id"
+              [class.text-ink-muted]="active() !== tab.id"
               [id]="'admin-tab-' + tab.id"
               [attr.aria-selected]="active() === tab.id"
               [attr.aria-controls]="'admin-panel-' + tab.id"

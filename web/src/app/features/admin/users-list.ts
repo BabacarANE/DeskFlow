@@ -16,14 +16,11 @@ const PAGE_SIZE = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, Pager, StatusMessage],
   template: `
-    <section class="card space-y-4" aria-labelledby="users-title">
-      <h2 id="users-title" class="text-xl font-semibold">Utilisateurs</h2>
+    <section class="space-y-4" aria-labelledby="users-title">
+      <h2 id="users-title" class="section-title">Utilisateurs</h2>
 
       @if (actionError(); as message) {
-        <p
-          class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-          role="alert"
-        >
+        <p class="notice" role="alert">
           {{ message }}
         </p>
       }
@@ -58,7 +55,7 @@ const PAGE_SIZE = 20;
                     <tr>
                       <td>
                         <span class="block font-medium">{{ user.displayName }}</span>
-                        <span class="block text-ink-muted">{{ user.email }}</span>
+                        <span class="block text-[0.8125rem] text-ink-muted">{{ user.email }}</span>
                       </td>
                       <td>
                         @if (isSelf(user) || user.role === 'SuperAdmin') {
@@ -71,7 +68,7 @@ const PAGE_SIZE = 20;
                             Rôle de {{ user.displayName }}
                           </label>
                           <select
-                            class="field"
+                            class="field min-w-40"
                             [id]="'role-' + user.id"
                             [disabled]="busyId() === user.id"
                             (change)="changeRole(user, $event)"
@@ -89,8 +86,8 @@ const PAGE_SIZE = 20;
                           {{ user.isActive ? 'Actif' : 'Désactivé' }}
                         </span>
                       </td>
-                      <td>{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
-                      <td class="text-right">
+                      <td class="mono">{{ user.createdAt | date: 'dd/MM/yyyy' }}</td>
+                      <td class="whitespace-nowrap text-right">
                         @if (!isSelf(user) && user.role !== 'SuperAdmin') {
                           @if (confirmId() === user.id) {
                             <button
