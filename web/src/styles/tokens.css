@@ -34,29 +34,55 @@
  */
 :root,
 .theme-scope {
+  /*
+   * Ground of the content: every text sits on it or on a lighter tint derived from it. Fallback for
+   * browsers without relative colours: the light card tint of the surface.
+   */
+  --tint-ground: color-mix(in oklab, var(--color-surface) 35%, white);
   /* Selections, badges and notices. Text on it is always --color-ink, never the muted one. */
   --tint-primary: color-mix(in oklab, var(--color-primary) 20%, white);
   /* Panels, fields and secondary buttons. */
-  --tint-card: color-mix(in oklab, var(--color-surface) 35%, white);
+  --tint-card: color-mix(in oklab, var(--tint-ground) 35%, white);
   /* Discreet hover of rows and fields: neutral, so muted text stays readable on it. */
   --tint-hover: color-mix(in oklab, var(--color-ink) 4%, var(--tint-card));
   /* Hairlines, and the stronger border of controls (3:1 on the default surface). */
-  --tint-line: color-mix(in oklab, var(--color-ink) 15%, var(--color-surface));
-  --tint-line-strong: color-mix(in oklab, var(--color-ink) 48%, var(--color-surface));
+  --tint-line: color-mix(in oklab, var(--color-ink) 15%, var(--tint-ground));
+  --tint-line-strong: color-mix(in oklab, var(--color-ink) 48%, var(--tint-ground));
   /* Rules drawn on the primary colour (side rail). Never used for text. */
   --tint-on-primary-line: color-mix(in oklab, var(--on-primary) 45%, var(--color-primary));
   /* Hover border of the accent button: moves towards its text colour, the fill never changes. */
   --tint-accent-edge: color-mix(in oklab, var(--on-accent) 65%, var(--color-accent));
   /* The ink panel of the sign-in page. */
-  --tint-on-ink-muted: color-mix(in oklab, var(--color-surface) 74%, var(--color-ink));
-  --tint-on-ink-line: color-mix(in oklab, var(--color-surface) 22%, var(--color-ink));
-  --tint-on-ink-signal: color-mix(in oklab, var(--color-primary) 55%, var(--color-surface));
+  --tint-on-ink-muted: color-mix(in oklab, var(--tint-ground) 74%, var(--color-ink));
+  --tint-on-ink-line: color-mix(in oklab, var(--tint-ground) 22%, var(--color-ink));
+  --tint-on-ink-signal: color-mix(in oklab, var(--color-primary) 55%, var(--tint-ground));
   /* Behind the mobile drawer, and the only shadow (floating layers). */
   --tint-scrim: color-mix(in oklab, var(--color-ink) 45%, transparent);
   --shadow-float: 0 1px 2px color-mix(in oklab, var(--color-ink) 22%, transparent);
 }
 
+/*
+ * Readable ground and muted text, whatever surface a company picks (SPEC section 10: 4.5:1 for all
+ * text). A surface with an OKLab lightness of 0.86 or more is shown as it is; a darker one is
+ * lightened to 0.86 and loses its chroma, which keeps it inside sRGB (dark mode is out of scope).
+ * The muted text keeps its default value on a light surface and darkens with the ground below it.
+ * The numbers are checked over the whole colour cube by derived-tints.spec.ts.
+ */
+@supports (color: oklab(from white l a b)) {
+  :root,
+  .theme-scope {
+    --tint-ground: oklab(
+      from var(--color-surface) max(l, 0.86) calc(a * clamp(0, 1 - (0.86 - l) * 10, 1))
+        calc(b * clamp(0, 1 - (0.86 - l) * 10, 1))
+    );
+    --color-ink-muted: oklab(
+      from var(--tint-ground) min(0.5196, calc(l * 0.8 - 0.25)) -0.01253 -0.02664
+    );
+  }
+}
+
 @theme static inline {
+  --color-ground: var(--tint-ground);
   --color-primary-soft: var(--tint-primary);
   --color-card: var(--tint-card);
   --color-hover: var(--tint-hover);

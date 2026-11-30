@@ -89,7 +89,7 @@ import { AuthService, homeFor } from '../../core/auth/auth.service';
 
       <!-- The real path of a new ticket: API, outbox and exchange, e-mail consumer of the Worker. -->
       <section
-        class="hidden flex-col justify-center bg-ink px-12 py-12 text-surface lg:flex xl:px-20"
+        class="hidden flex-col justify-center bg-ink px-12 py-12 text-ground lg:flex xl:px-20"
         aria-labelledby="flow-title"
       >
         <h2 id="flow-title" class="text-2xl font-semibold leading-tight">

@@ -12,7 +12,7 @@ body {
 
 body {
   margin: 0;
-  background: var(--color-surface);
+  background: var(--tint-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
@@ -27,10 +27,11 @@ body {
 
 /*
  * Local theme scope (theme preview). The derived tints are re-declared for it in tokens.css; the
- * five variables themselves are written inline on the container, never on :root.
+ * five variables themselves are written inline on the container, never on :root. Use --tint-* here:
+ * the --color-* aliases of an inline theme are resolved on :root (troubleshooting 019).
  */
 .theme-scope {
-  background: var(--color-surface);
+  background: var(--tint-ground);
   color: var(--color-ink);
 }
 
@@ -183,7 +184,7 @@ body {
     @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent bg-primary-soft px-2 text-xs font-medium leading-5 text-ink;
   }
   .badge-muted {
-    @apply border-line bg-surface text-ink-muted;
+    @apply border-line bg-ground text-ink-muted;
   }
   .badge-primary {
     @apply bg-primary text-(--on-primary);
