@@ -67,7 +67,7 @@ OAuth2 Google et GitHub (accès sur invitation), JWT de 15 minutes gardé en mé
 
 ## Thème
 
-Trois couleurs par entreprise, stockées côté API et appliquées par variables CSS sur `:root` (`web/src/styles/tokens.css` pour les valeurs par défaut). Les couleurs de texte (`--on-*`) sont calculées côté navigateur pour garder un contraste d'au moins 4,5:1 ; l'aperçu de l'administration est isolé dans une portée dédiée tant que le thème n'est pas enregistré.
+Trois couleurs par entreprise, stockées côté API et appliquées par variables CSS sur `:root` (`web/src/styles/tokens.css` pour les valeurs par défaut). Les couleurs de texte (`--on-*`) sont calculées côté navigateur pour garder un contraste d'au moins 4,5:1 ; l'aperçu de l'administration est isolé dans une portée dédiée tant que le thème n'est pas enregistré. Le système de design de l'interface (typographie, mise en page, composants, dosage des couleurs) est décrit dans [design.md](../design.md) ; les teintes dérivées sont calculées dans `tokens.css` et suivent le thème de l'entreprise à l'exécution.
 
 ## Déploiement
 
