@@ -14,9 +14,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
         >
           Précédent
         </button>
-        <span class="text-sm text-ink-muted" aria-live="polite">
-          Page {{ page() }} sur {{ pageCount() }}
-        </span>
+        <span class="meta" aria-live="polite"> Page {{ page() }} sur {{ pageCount() }} </span>
         <button
           type="button"
           class="btn btn-secondary btn-small"

@@ -1,6 +1,6 @@
 /*
- * Locked palette (SPEC section 10). The only place hex values are allowed.
- * Per-tenant themes override these variables on :root at runtime (ThemeService).
+ * Locked palette (SPEC section 10) and design tokens (design.md). The only place hex values are
+ * allowed. Per-tenant themes override the colour variables on :root at runtime (ThemeService).
  */
 @theme static {
   --color-primary: #7cc4ee; /* Bleu ciel */
@@ -8,6 +8,13 @@
   --color-accent: #d63a14; /* Rouge ambré */
   --color-ink: #14212b;
   --color-ink-muted: #5b6b79;
+
+  /* Self-hosted faces (@fontsource-variable, OFL-1.1), registered in angular.json. */
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  --radius-panel: 0.625rem; /* 10 px: panels. Controls and badges use rounded-md, 6 px. */
 }
 
 :root {
@@ -20,17 +27,42 @@
 }
 
 /*
- * Tints derived from the tenant colours. They live on :root (not in @theme) so that Tailwind
- * does not inline the current palette: they keep following the runtime theme, with no hex.
+ * Tints derived from the tenant colours. They live outside @theme so that Tailwind does not inline
+ * the current palette (troubleshooting 002): they keep following the runtime theme, with no hex.
+ * They are declared for :root and for .theme-scope, because a custom property is resolved where it
+ * is declared: a local scope (theme preview) must re-declare them to follow (troubleshooting 019).
  */
-:root {
-  --tint-primary: color-mix(in srgb, var(--color-primary) 22%, white);
-  --tint-card: color-mix(in srgb, var(--color-surface) 35%, white);
-  --tint-line: color-mix(in srgb, var(--color-ink) 18%, var(--color-surface));
+:root,
+.theme-scope {
+  /* Selections, badges and notices. Text on it is always --color-ink, never the muted one. */
+  --tint-primary: color-mix(in oklab, var(--color-primary) 20%, white);
+  /* Panels, fields and secondary buttons. */
+  --tint-card: color-mix(in oklab, var(--color-surface) 35%, white);
+  /* Discreet hover of rows and fields: neutral, so muted text stays readable on it. */
+  --tint-hover: color-mix(in oklab, var(--color-ink) 4%, var(--tint-card));
+  /* Hairlines, and the stronger border of controls (3:1 on the default surface). */
+  --tint-line: color-mix(in oklab, var(--color-ink) 15%, var(--color-surface));
+  --tint-line-strong: color-mix(in oklab, var(--color-ink) 48%, var(--color-surface));
+  /* Rules drawn on the primary colour (side rail). Never used for text. */
+  --tint-on-primary-line: color-mix(in oklab, var(--on-primary) 45%, var(--color-primary));
+  /* Hover border of the accent button: moves towards its text colour, the fill never changes. */
+  --tint-accent-edge: color-mix(in oklab, var(--on-accent) 65%, var(--color-accent));
+  /* The ink panel of the sign-in page. */
+  --tint-on-ink-muted: color-mix(in oklab, var(--color-surface) 74%, var(--color-ink));
+  --tint-on-ink-line: color-mix(in oklab, var(--color-surface) 22%, var(--color-ink));
+  --tint-on-ink-signal: color-mix(in oklab, var(--color-primary) 55%, var(--color-surface));
+  /* Behind the mobile drawer, and the only shadow (floating layers). */
+  --tint-scrim: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  --shadow-float: 0 1px 2px color-mix(in oklab, var(--color-ink) 22%, transparent);
 }
 
 @theme static inline {
   --color-primary-soft: var(--tint-primary);
   --color-card: var(--tint-card);
+  --color-hover: var(--tint-hover);
   --color-line: var(--tint-line);
+  --color-line-strong: var(--tint-line-strong);
+  --color-on-ink-muted: var(--tint-on-ink-muted);
+  --color-on-ink-line: var(--tint-on-ink-line);
+  --color-on-ink-signal: var(--tint-on-ink-signal);
 }
