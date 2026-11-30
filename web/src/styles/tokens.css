@@ -36,9 +36,9 @@
 .theme-scope {
   /*
    * Ground of the content: every text sits on it or on a lighter tint derived from it. Fallback for
-   * browsers without relative colours: the light card tint of the surface.
+   * browsers without relative colours: a very pale tint, readable with the fixed muted text.
    */
-  --tint-ground: color-mix(in oklab, var(--color-surface) 35%, white);
+  --tint-ground: color-mix(in oklab, var(--color-surface) 6%, white);
   /* Selections, badges and notices. Text on it is always --color-ink, never the muted one. */
   --tint-primary: color-mix(in oklab, var(--color-primary) 20%, white);
   /* Panels, fields and secondary buttons. */

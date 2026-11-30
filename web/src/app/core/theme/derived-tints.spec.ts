@@ -133,6 +133,22 @@ describe('derived tints (tokens.css)', () => {
     expect(failures).toEqual([]);
   });
 
+  it('stays readable in a browser without relative colours', () => {
+    // The first declaration of the ground is the fallback; the muted text then keeps its hex value.
+    const fallbackShare = share('tint-ground', 'color-surface');
+    const muted = hexToken('color-ink-muted');
+    const lowest = Math.min(
+      ...CUBE.flatMap((surface) => {
+        const ground = mix(oklab(surface), WHITE, fallbackShare);
+        const card = mix(ground, WHITE, cardShare);
+        return [ground, card, mix(ink, card, hoverShare)].map((background) =>
+          contrastRatio(muted, paint(background)),
+        );
+      }),
+    );
+    expect(lowest).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('keeps the main text at 4.5:1 on the tint of any primary colour', () => {
     const lowest = Math.min(
       ...CUBE.map((primary) =>
