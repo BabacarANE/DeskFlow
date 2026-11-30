@@ -70,6 +70,7 @@ import { RealtimeService } from '../core/realtime/realtime.service';
         #panel
         role="dialog"
         aria-label="Notifications"
+        data-notification-panel
         tabindex="-1"
         class="shadow-float w-80 max-w-[calc(100vw-1rem)] space-y-3 rounded-panel border border-line-strong bg-card p-4 text-ink"
       >

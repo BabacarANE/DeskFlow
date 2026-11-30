@@ -195,10 +195,14 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
                 <div aria-hidden="true" class="grid grid-cols-[7rem_minmax(0,1fr)]">
                   <div class="flex flex-col gap-1 bg-primary px-2 py-3 text-(--on-primary)">
                     <span class="mb-2 px-2 font-display text-sm font-semibold">DeskFlow</span>
-                    <span class="rounded-md bg-card px-2 py-1 text-xs font-medium text-ink">
+                    <span
+                      class="rounded-md border border-ink bg-card px-2 py-1 text-xs font-semibold text-ink"
+                    >
                       Tickets
                     </span>
-                    <span class="px-2 py-1 text-xs font-medium">Administration</span>
+                    <span class="border border-transparent px-2 py-1 text-xs font-medium"
+                      >Administration</span
+                    >
                   </div>
                   <div class="min-w-0 space-y-3 p-3">
                     <ul class="rows">

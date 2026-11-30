@@ -120,6 +120,9 @@ describe('App', () => {
     expect(painted.map((rule) => rule.selector)).toEqual([".side-link[aria-current='page']"]);
     expect(painted[0].body).toContain('background: var(--color-card)');
     expect(painted[0].body).toMatch(/(^|;)\s*color:\s*var\(--color-ink\)/);
+    // On a primary as light as that ground, the outline and the weight still mark the current page.
+    expect(painted[0].body).toMatch(/border-color:\s*var\(--color-ink\)/);
+    expect(painted[0].body).toMatch(/font-weight:\s*600/);
     // Full opacity on the primary colour: a faded label would fall below 4.5:1.
     expect(rules.some((rule) => rule.body.includes('opacity'))).toBe(false);
   });

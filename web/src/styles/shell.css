@@ -19,6 +19,11 @@
   color: var(--color-ink);
 }
 
+/* Keeps a focused element clear of the sticky top bar (3.5rem), at any text size. */
+html {
+  scroll-padding-top: 4rem;
+}
+
 .shell-header {
   position: sticky;
   z-index: 30;
@@ -93,11 +98,15 @@
   translate: 0 1px;
 }
 
-/* The current page: a light ground with ink text, never the accent. */
+/*
+ * The current page: a light ground with ink text, never the accent. The ink outline and the weight
+ * still tell it apart when the primary colour is as light as that ground.
+ */
 .side-link[aria-current='page'] {
-  border-color: var(--color-line);
+  border-color: var(--color-ink);
   background: var(--color-card);
   color: var(--color-ink);
+  font-weight: 600;
 }
 
 .drawer {
@@ -154,6 +163,30 @@
   gap: 0.5rem;
 }
 
+/*
+ * Large text on a narrow screen (a query in em follows the text size): the brand gives its place to
+ * the controls, which stay on one line inside the 3.5rem bar.
+ */
+@media (max-width: 17.5em) {
+  .shell-header {
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+
+  .shell-header > .brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .shell-header .btn {
+    padding-inline: 0.5rem;
+  }
+}
+
 .shell-content {
   min-width: 0;
 }
@@ -184,6 +217,10 @@
 }
 
 @media (min-width: 64rem) {
+  html {
+    scroll-padding-top: 0;
+  }
+
   .shell.is-signed-in {
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);

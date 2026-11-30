@@ -159,6 +159,68 @@ describe('App, mobile drawer', () => {
     expectClosed();
   });
 
+  it('gives the focus back to the button when the backdrop closes the drawer', async () => {
+    await open();
+    // A real click on the backdrop first drops the focus: it is not focusable.
+    (document.activeElement as HTMLElement).blur();
+    el().querySelector<HTMLElement>('.drawer-backdrop')!.click();
+    await settle();
+    expectClosed();
+    expect(document.activeElement).toBe(toggle());
+  });
+
+  describe('when the width crosses the breakpoint', () => {
+    const bell = () => el().querySelector('app-notification-bell button') as HTMLButtonElement;
+
+    // Focus events only reach the document listeners if the view is attached to it.
+    beforeEach(() => document.body.appendChild(el()));
+    afterEach(() => el().remove());
+
+    async function widen(wide: boolean) {
+      desktop.next(wide);
+      await settle();
+    }
+
+    it('moves the focus from the hidden menu button to the current destination', async () => {
+      toggle().focus();
+      await widen(true);
+      expect(document.activeElement).toBe(navLink('Tickets'));
+    });
+
+    it('moves the focus from the side rail to the menu button', async () => {
+      await widen(true);
+      navLink('Base de connaissances').focus();
+      await widen(false);
+      expect(document.activeElement).toBe(toggle());
+    });
+
+    it('keeps the focus on the bell, which is rebuilt in its new place', async () => {
+      bell().focus();
+      await widen(true);
+      expect(document.activeElement).toBe(bell());
+      await widen(false);
+      expect(document.activeElement).toBe(bell());
+    });
+
+    it('gives the focus to the bell when its open panel is closed by the change', async () => {
+      bell().click();
+      await settle();
+      const panel = document.querySelector<HTMLElement>('[data-notification-panel]')!;
+      expect(panel.contains(document.activeElement)).toBe(true);
+      await widen(true);
+      expect(document.querySelector('[data-notification-panel]')).toBeNull();
+      expect(document.activeElement).toBe(bell());
+    });
+
+    it('leaves a focus in the page, or no focus at all, where it is', async () => {
+      await widen(true);
+      expect(document.activeElement).toBe(document.body);
+      main().focus();
+      await widen(false);
+      expect(document.activeElement).toBe(main());
+    });
+  });
+
   it('closes when the window widens, and does not come back open', async () => {
     await open();
     desktop.next(true);
@@ -198,6 +260,18 @@ describe('App, mobile drawer', () => {
 
     expect(reduced).toContain('transition: none !important');
     expect(reduced).not.toContain('transition-duration');
+  });
+
+  it('keeps focused elements clear of the sticky top bar, on small screens only', () => {
+    const css = readFileSync('src/styles/shell.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const [small, wide] = css.split('@media (min-width: 64rem)');
+    const rem = (source: string, pattern: RegExp) => Number(pattern.exec(source)?.[1]);
+
+    // In rem, so that it grows with the text size like the bar itself.
+    expect(rem(small, /scroll-padding-top:\s*([\d.]+)rem/)).toBeGreaterThanOrEqual(
+      rem(small, /\.shell-header\s*\{[^}]*\bheight:\s*([\d.]+)rem/),
+    );
+    expect(wide).toMatch(/html\s*\{\s*scroll-padding-top:\s*0;/);
   });
 
   it('moves focus to the content with the skip link, without following its address', () => {

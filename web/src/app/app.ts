@@ -49,6 +49,9 @@ const NAV: NavItem[] = [
 /** From this width the navigation is a side rail; below it, a drawer. Same value as shell.css. */
 export const DESKTOP_QUERY = '(min-width: 64rem)';
 
+/** Parts of the shell whose controls move, hide or are rebuilt when the width crosses the query. */
+type FocusZone = 'bell' | 'drawer' | 'toggle' | null;
+
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationBell],
   selector: 'app-root',
@@ -58,6 +61,8 @@ export const DESKTOP_QUERY = '(min-width: 64rem)';
   host: {
     '(document:keydown.escape)': 'onEscape()',
     '(document:click)': 'onDocumentClick($event)',
+    '(document:focusin)': 'rememberZone($event)',
+    '(document:pointerdown)': 'rememberZone($event)',
   },
 })
 export class App {
@@ -69,6 +74,9 @@ export class App {
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
   private readonly drawer = viewChild<ElementRef<HTMLElement>>('drawer');
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Where the user last was: the focused element itself may be gone when the width changes. */
+  private focusZone: FocusZone = null;
 
   private readonly breakpoints = inject(BreakpointObserver);
   protected readonly isDesktop = toSignal(
@@ -86,8 +94,14 @@ export class App {
     inject(RealtimeService).init();
 
     // Widening the window turns the drawer into the rail: it must not come back open later.
+    let wasDesktop = this.isDesktop();
     effect(() => {
-      if (this.isDesktop()) untracked(() => this.menuOpen.set(false));
+      const desktop = this.isDesktop();
+      untracked(() => {
+        if (desktop) this.menuOpen.set(false);
+        if (desktop !== wasDesktop) this.keepFocus(desktop);
+        wasDesktop = desktop;
+      });
     });
 
     // Choosing a destination closes the drawer, including the page already shown.
@@ -122,14 +136,25 @@ export class App {
     this.menuToggle()?.nativeElement.focus();
   }
 
-  /** A click outside the drawer and its button (backdrop, notifications) closes it. */
+  /**
+   * A click outside the drawer and its button (backdrop, notifications) closes it. After the
+   * backdrop, which takes no focus, the focus goes back to the button.
+   */
   protected onDocumentClick(event: Event): void {
     if (!this.drawerOpen()) return;
     const target = event.target as Node;
     const inside = [this.drawer(), this.menuToggle()].some((ref) =>
       ref?.nativeElement.contains(target),
     );
-    if (!inside) this.menuOpen.set(false);
+    if (inside) return;
+    this.menuOpen.set(false);
+    if ((target as Element).closest?.('.drawer-backdrop')) {
+      this.menuToggle()?.nativeElement.focus();
+    }
+  }
+
+  protected rememberZone(event: Event): void {
+    this.focusZone = this.zoneOf(event.target as Element);
   }
 
   /**
@@ -143,6 +168,39 @@ export class App {
 
   protected logout(): void {
     void this.auth.logout();
+  }
+
+  private zoneOf(target: Element): FocusZone {
+    if (target.closest?.('app-notification-bell, [data-notification-panel]')) return 'bell';
+    if (this.drawer()?.nativeElement.contains(target)) return 'drawer';
+    return this.menuToggle()?.nativeElement.contains(target) ? 'toggle' : null;
+  }
+
+  /**
+   * Crossing the width hides the menu button or the drawer, and rebuilds the bell elsewhere: if
+   * that dropped the focus, it goes to the matching control of the new layout.
+   */
+  private keepFocus(desktop: boolean): void {
+    const zone = this.focusZone;
+    if (!zone) return;
+    afterNextRender(
+      () => {
+        const active = document.activeElement;
+        const toggle = this.menuToggle()?.nativeElement;
+        const drawer = this.drawer()?.nativeElement;
+        const hidden = desktop ? active === toggle : !!drawer?.contains(active);
+        if (active && active !== document.body && !hidden) return;
+        const bell =
+          zone === 'bell'
+            ? this.host.nativeElement.querySelector<HTMLElement>('app-notification-bell button')
+            : null;
+        const fallback = desktop
+          ? drawer?.querySelector<HTMLElement>('a[aria-current="page"], a')
+          : toggle;
+        (bell ?? fallback)?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   /** The target only becomes focusable once the view has followed the drawer state. */
