@@ -25,6 +25,11 @@ body {
   outline-offset: 2px;
 }
 
+/* The default placeholder (text colour at half opacity) falls below 4.5:1. */
+::placeholder {
+  color: var(--color-ink-muted);
+}
+
 /* Below 16 px, iOS zooms the page when a field takes the focus. Unlayered: it beats utilities. */
 @media (pointer: coarse) {
   input,
