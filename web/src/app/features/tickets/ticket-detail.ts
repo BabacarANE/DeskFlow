@@ -52,16 +52,16 @@ interface Conflict {
     SlaBadge,
   ],
   template: `
-    <section class="space-y-6" aria-labelledby="ticket-title">
-      <a routerLink="/tickets" class="text-sm">← Retour aux tickets</a>
+    <section class="page" aria-labelledby="ticket-title">
+      <a routerLink="/tickets" class="back-link -mb-4">← Retour aux tickets</a>
 
       @switch (status()) {
         @case ('loading') {
           <app-status-message kind="loading" message="Chargement du ticket…" />
         }
         @case ('notfound') {
-          <div class="card space-y-3">
-            <h1 id="ticket-title" class="text-2xl font-semibold">Ticket introuvable</h1>
+          <div class="space-y-2">
+            <h1 id="ticket-title" class="page-title">Ticket introuvable</h1>
             <p class="text-ink-muted">
               Ce ticket n’existe pas, ou vous n’avez pas le droit de le consulter.
             </p>
@@ -72,9 +72,10 @@ interface Conflict {
         }
         @default {
           @if (ticket(); as t) {
-            <header class="space-y-3">
-              <h1 id="ticket-title" class="text-2xl font-semibold">
-                <span class="text-ink-muted">#{{ t.number }}</span> {{ t.title }}
+            <header class="space-y-3 border-b border-line pb-4">
+              <h1 id="ticket-title" class="page-title">
+                <span class="font-mono text-xl font-medium text-ink-muted">#{{ t.number }}</span>
+                {{ t.title }}
               </h1>
               <div class="flex flex-wrap items-center gap-2">
                 <app-status-badge [status]="t.status" />
@@ -83,279 +84,290 @@ interface Conflict {
                   <app-sla-badge />
                 }
               </div>
-              <dl class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                <div class="flex gap-2">
-                  <dt class="text-ink-muted">Demandeur</dt>
-                  <dd>{{ t.requester.displayName }}</dd>
-                </div>
-                <div class="flex gap-2">
-                  <dt class="text-ink-muted">Assigné à</dt>
-                  <dd>{{ t.assignee?.displayName ?? 'Non assigné' }}</dd>
-                </div>
-                <div class="flex gap-2">
-                  <dt class="text-ink-muted">Catégorie</dt>
-                  <dd>{{ t.category?.name ?? 'Aucune' }}</dd>
-                </div>
-                <div class="flex gap-2">
-                  <dt class="text-ink-muted">Créé le</dt>
-                  <dd>{{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
-                </div>
-                @if (isAgent() && t.resolutionDueAt) {
-                  <div class="flex gap-2">
-                    <dt class="text-ink-muted">Échéance de résolution</dt>
-                    <dd>{{ t.resolutionDueAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
-                  </div>
-                }
-              </dl>
             </header>
 
             <p class="sr-only" role="status">{{ notice() }}</p>
 
-            @if (conflict(); as c) {
-              <div class="rounded-md border border-line bg-primary-soft p-4" role="alert">
-                <p class="font-medium">
-                  Ce ticket a été modifié par quelqu’un d’autre. La dernière version a été
-                  rechargée.
-                </p>
-                <p class="mt-1 text-sm">Votre modification : {{ c.summary }}.</p>
-                <div class="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    [attr.aria-disabled]="busy()"
-                    (click)="reapply()"
-                  >
-                    Réappliquer ma modification
-                  </button>
-                  <button
-                    type="button"
-                    class="btn btn-secondary btn-small"
-                    (click)="conflict.set(null)"
-                  >
-                    Ignorer
-                  </button>
-                </div>
-              </div>
-            }
-            @if (actionError(); as message) {
-              <p
-                class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                role="alert"
-              >
-                {{ message }}
-              </p>
-            }
-
-            <div class="card">
-              <h2 class="mb-2 text-lg font-semibold">Description</h2>
-              <p class="whitespace-pre-line">{{ t.description }}</p>
-            </div>
-
-            @if (isAgent()) {
-              <section class="card space-y-4" aria-labelledby="handling-title">
-                <h2 id="handling-title" class="text-lg font-semibold">Traitement</h2>
-
+            <!-- Visual order follows the DOM: conversation first, then handling and history. -->
+            <div class="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+              <div class="min-w-0 space-y-8">
                 <div>
-                  <p class="mb-1 text-sm font-medium">Statut : {{ statusLabels[t.status] }}</p>
-                  @if (transitions().length === 0) {
-                    <p class="text-sm text-ink-muted">
-                      Aucune transition possible : le ticket est fermé.
-                    </p>
+                  <h2 class="section-title mb-2">Description</h2>
+                  <p class="max-w-[68ch] break-words whitespace-pre-line">{{ t.description }}</p>
+                </div>
+
+                <section class="space-y-4" aria-labelledby="comments-title">
+                  <h2 id="comments-title" class="section-title">Échanges</h2>
+                  @if (t.comments.length === 0) {
+                    <p class="text-ink-muted">Aucun message pour le moment.</p>
                   } @else {
-                    <ul class="flex flex-wrap gap-2" aria-label="Transitions possibles">
-                      @for (next of transitions(); track next) {
-                        <li>
-                          <button
-                            type="button"
-                            class="btn btn-secondary"
-                            [attr.aria-disabled]="busy()"
-                            (click)="changeStatus(next)"
-                          >
-                            Passer à « {{ statusLabels[next] }} »
-                          </button>
+                    <!-- A ruled thread; only an internal note is boxed, so it cannot be missed. -->
+                    <ol class="divide-y divide-line border-t border-line">
+                      @for (comment of t.comments; track comment.id) {
+                        <li
+                          class="py-4"
+                          [class]="
+                            comment.isInternal
+                              ? 'my-2 rounded-panel border border-dashed border-ink bg-primary-soft px-4'
+                              : ''
+                          "
+                          [attr.data-internal]="comment.isInternal"
+                        >
+                          <p class="flex flex-wrap items-center gap-2 text-sm">
+                            <span class="font-medium">{{ comment.author.displayName }}</span>
+                            <span
+                              class="mono"
+                              [class]="comment.isInternal ? 'text-ink' : 'text-ink-muted'"
+                            >
+                              {{ comment.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+                            </span>
+                            @if (comment.isInternal) {
+                              <span class="badge badge-outline">
+                                Note interne, invisible pour le demandeur
+                              </span>
+                            }
+                          </p>
+                          <p class="mt-2 max-w-[68ch] break-words whitespace-pre-line">
+                            {{ comment.body }}
+                          </p>
                         </li>
                       }
-                    </ul>
+                    </ol>
                   }
-                </div>
 
-                <div class="grid gap-4 sm:grid-cols-3">
-                  <div>
-                    <label for="ticket-priority" class="mb-1 block text-sm font-medium">
-                      Priorité
-                    </label>
-                    <select
-                      id="ticket-priority"
-                      class="field"
-                      [attr.aria-disabled]="busy()"
-                      (change)="changePriority($event)"
+                  @if (t.status === 'Closed') {
+                    <p class="border-t border-line pt-4 text-ink-muted" role="status">
+                      Ce ticket est fermé : il n’est plus possible d’y répondre. Créez un nouveau
+                      ticket si le problème persiste.
+                    </p>
+                  } @else {
+                    <form
+                      class="space-y-3 border-t border-line pt-4"
+                      [formGroup]="replyForm"
+                      (ngSubmit)="reply()"
+                      novalidate
                     >
-                      @for (priority of priorities; track priority) {
-                        <option [value]="priority" [selected]="priority === t.priority">
-                          {{ priorityLabels[priority] }}
-                        </option>
+                      <div>
+                        <label for="reply-body" class="label">
+                          {{ isAgent() ? 'Répondre ou écrire une note' : 'Votre réponse' }}
+                        </label>
+                        <textarea
+                          id="reply-body"
+                          class="field"
+                          rows="5"
+                          maxlength="5000"
+                          formControlName="body"
+                        ></textarea>
+                        <app-field-error [control]="replyForm.controls.body" />
+                      </div>
+                      @if (isAgent()) {
+                        <label class="flex min-h-11 items-center gap-2 text-sm lg:min-h-10">
+                          <input type="checkbox" formControlName="isInternal" class="size-5" />
+                          Note interne (invisible pour le demandeur)
+                        </label>
                       }
-                    </select>
-                  </div>
+                      @if (replyError(); as message) {
+                        <p class="notice" role="alert">
+                          {{ message }}
+                        </p>
+                      }
+                      <button type="submit" class="btn btn-accent" [attr.aria-disabled]="busy()">
+                        {{ replyForm.controls.isInternal.value ? 'Ajouter la note' : 'Envoyer' }}
+                      </button>
+                    </form>
+                  }
+                </section>
+              </div>
 
-                  <div>
-                    <label for="ticket-assignee" class="mb-1 block text-sm font-medium">
-                      Assigné à
-                    </label>
-                    <select
-                      id="ticket-assignee"
-                      class="field"
-                      [attr.aria-disabled]="busy()"
-                      (change)="changeAssignee($event)"
-                    >
-                      <option value="" [selected]="!t.assignee">Non assigné</option>
-                      @for (assignee of assignees(); track assignee.id) {
-                        <option [value]="assignee.id" [selected]="assignee.id === t.assignee?.id">
-                          {{ assignee.displayName }}
-                        </option>
-                      }
-                    </select>
-                    @if (t.assignee?.id !== me()?.id) {
+              <div class="min-w-0 space-y-6">
+                @if (conflict(); as c) {
+                  <div class="notice" role="alert">
+                    <p class="font-medium">
+                      Ce ticket a été modifié par quelqu’un d’autre. La dernière version a été
+                      rechargée.
+                    </p>
+                    <p class="mt-1 font-normal">Votre modification : {{ c.summary }}.</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
                       <button
                         type="button"
-                        class="btn btn-secondary btn-small mt-2"
+                        class="btn btn-secondary btn-small"
                         [attr.aria-disabled]="busy()"
-                        (click)="assignToMe()"
+                        (click)="reapply()"
                       >
-                        M’assigner
+                        Réappliquer ma modification
                       </button>
-                    }
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-small"
+                        (click)="conflict.set(null)"
+                      >
+                        Ignorer
+                      </button>
+                    </div>
                   </div>
+                }
+                @if (actionError(); as message) {
+                  <p class="notice" role="alert">
+                    {{ message }}
+                  </p>
+                }
 
-                  <div>
-                    <label for="ticket-category" class="mb-1 block text-sm font-medium">
-                      Catégorie
-                    </label>
-                    <select
-                      id="ticket-category"
-                      class="field"
-                      [attr.aria-disabled]="busy()"
-                      (change)="changeCategory($event)"
-                    >
-                      <option value="" [selected]="!t.category">Aucune catégorie</option>
-                      @for (category of categories(); track category.id) {
-                        <option [value]="category.id" [selected]="category.id === t.category?.id">
-                          {{ category.name }}
-                        </option>
+                @if (isAgent()) {
+                  <section class="card space-y-4" aria-labelledby="handling-title">
+                    <h2 id="handling-title" class="section-title">Traitement</h2>
+
+                    <div>
+                      <p class="label">Statut : {{ statusLabels[t.status] }}</p>
+                      @if (transitions().length === 0) {
+                        <p class="text-sm text-ink-muted">
+                          Aucune transition possible : le ticket est fermé.
+                        </p>
+                      } @else {
+                        <ul
+                          class="flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:flex-col"
+                          aria-label="Transitions possibles"
+                        >
+                          @for (next of transitions(); track next) {
+                            <li>
+                              <button
+                                type="button"
+                                class="btn btn-secondary btn-small w-full"
+                                [attr.aria-disabled]="busy()"
+                                (click)="changeStatus(next)"
+                              >
+                                Passer à « {{ statusLabels[next] }} »
+                              </button>
+                            </li>
+                          }
+                        </ul>
                       }
-                    </select>
-                  </div>
-                </div>
-              </section>
-            }
+                    </div>
 
-            <section class="space-y-4" aria-labelledby="comments-title">
-              <h2 id="comments-title" class="text-lg font-semibold">Échanges</h2>
-              @if (t.comments.length === 0) {
-                <p class="text-ink-muted">Aucun message pour le moment.</p>
-              } @else {
-                <ol class="space-y-3">
-                  @for (comment of t.comments; track comment.id) {
-                    <li
-                      class="rounded-lg border p-4"
-                      [class]="
-                        comment.isInternal
-                          ? 'border-dashed border-ink bg-primary-soft'
-                          : 'border-line bg-card'
-                      "
-                      [attr.data-internal]="comment.isInternal"
-                    >
-                      <p class="flex flex-wrap items-center gap-2 text-sm">
-                        <span class="font-medium">{{ comment.author.displayName }}</span>
-                        <span [class]="comment.isInternal ? 'text-ink' : 'text-ink-muted'">
-                          {{ comment.createdAt | date: 'dd/MM/yyyy HH:mm' }}
-                        </span>
-                        @if (comment.isInternal) {
-                          <span class="badge badge-outline">
-                            Note interne, invisible pour le demandeur
-                          </span>
+                    <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+                      <div>
+                        <label for="ticket-priority" class="label"> Priorité </label>
+                        <select
+                          id="ticket-priority"
+                          class="field"
+                          [attr.aria-disabled]="busy()"
+                          (change)="changePriority($event)"
+                        >
+                          @for (priority of priorities; track priority) {
+                            <option [value]="priority" [selected]="priority === t.priority">
+                              {{ priorityLabels[priority] }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+
+                      <div>
+                        <label for="ticket-assignee" class="label"> Assigné à </label>
+                        <select
+                          id="ticket-assignee"
+                          class="field"
+                          [attr.aria-disabled]="busy()"
+                          (change)="changeAssignee($event)"
+                        >
+                          <option value="" [selected]="!t.assignee">Non assigné</option>
+                          @for (assignee of assignees(); track assignee.id) {
+                            <option
+                              [value]="assignee.id"
+                              [selected]="assignee.id === t.assignee?.id"
+                            >
+                              {{ assignee.displayName }}
+                            </option>
+                          }
+                        </select>
+                        @if (t.assignee?.id !== me()?.id) {
+                          <button
+                            type="button"
+                            class="btn btn-secondary btn-small mt-2"
+                            [attr.aria-disabled]="busy()"
+                            (click)="assignToMe()"
+                          >
+                            M’assigner
+                          </button>
                         }
-                      </p>
-                      <p class="mt-2 whitespace-pre-line">{{ comment.body }}</p>
-                    </li>
-                  }
-                </ol>
-              }
+                      </div>
 
-              @if (t.status === 'Closed') {
-                <p class="card text-ink-muted" role="status">
-                  Ce ticket est fermé : il n’est plus possible d’y répondre. Créez un nouveau ticket
-                  si le problème persiste.
-                </p>
-              } @else {
-                <form
-                  class="card space-y-3"
-                  [formGroup]="replyForm"
-                  (ngSubmit)="reply()"
-                  novalidate
-                >
-                  <div>
-                    <label for="reply-body" class="mb-1 block text-sm font-medium">
-                      {{ isAgent() ? 'Répondre ou écrire une note' : 'Votre réponse' }}
-                    </label>
-                    <textarea
-                      id="reply-body"
-                      class="field"
-                      rows="5"
-                      maxlength="5000"
-                      formControlName="body"
-                    ></textarea>
-                    <app-field-error [control]="replyForm.controls.body" />
+                      <div>
+                        <label for="ticket-category" class="label"> Catégorie </label>
+                        <select
+                          id="ticket-category"
+                          class="field"
+                          [attr.aria-disabled]="busy()"
+                          (change)="changeCategory($event)"
+                        >
+                          <option value="" [selected]="!t.category">Aucune catégorie</option>
+                          @for (category of categories(); track category.id) {
+                            <option
+                              [value]="category.id"
+                              [selected]="category.id === t.category?.id"
+                            >
+                              {{ category.name }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                  </section>
+                }
+
+                <dl class="rows text-sm">
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                    <dt class="text-ink-muted">Demandeur</dt>
+                    <dd>{{ t.requester.displayName }}</dd>
                   </div>
-                  @if (isAgent()) {
-                    <label class="flex items-center gap-2 text-sm">
-                      <input type="checkbox" formControlName="isInternal" class="size-5" />
-                      Note interne (invisible pour le demandeur)
-                    </label>
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                    <dt class="text-ink-muted">Assigné à</dt>
+                    <dd>{{ t.assignee?.displayName ?? 'Non assigné' }}</dd>
+                  </div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                    <dt class="text-ink-muted">Catégorie</dt>
+                    <dd>{{ t.category?.name ?? 'Aucune' }}</dd>
+                  </div>
+                  <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                    <dt class="text-ink-muted">Créé le</dt>
+                    <dd class="mono">{{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                  </div>
+                  @if (isAgent() && t.resolutionDueAt) {
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                      <dt class="text-ink-muted">Échéance de résolution</dt>
+                      <dd class="mono">{{ t.resolutionDueAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                    </div>
                   }
-                  @if (replyError(); as message) {
-                    <p
-                      class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                      role="alert"
-                    >
-                      {{ message }}
-                    </p>
-                  }
-                  <button type="submit" class="btn btn-accent" [attr.aria-disabled]="busy()">
-                    {{ replyForm.controls.isInternal.value ? 'Ajouter la note' : 'Envoyer' }}
-                  </button>
-                </form>
-              }
-            </section>
+                </dl>
 
-            <section class="card space-y-3" aria-labelledby="history-title">
-              <h2 id="history-title" class="text-lg font-semibold">Historique</h2>
-              @if (eventsError()) {
-                <app-status-message
-                  kind="error"
-                  message="L’historique n’a pas pu être chargé."
-                  (retry)="loadEvents()"
-                />
-              } @else if (events().length === 0) {
-                <p class="text-ink-muted">Aucun événement.</p>
-              } @else {
-                <ol class="space-y-2 text-sm">
-                  @for (event of events(); track event.id) {
-                    <li class="border-l-2 border-line pl-3">
-                      <span class="font-medium">{{ eventLabels[event.type] }}</span>
-                      @if (event.type !== 'Created') {
-                        : {{ display(event, event.oldValue) }} →
-                        {{ display(event, event.newValue) }}
+                <section class="section !space-y-2" aria-labelledby="history-title">
+                  <h2 id="history-title" class="section-title">Historique</h2>
+                  @if (eventsError()) {
+                    <app-status-message
+                      kind="error"
+                      message="L’historique n’a pas pu être chargé."
+                      (retry)="loadEvents()"
+                    />
+                  } @else if (events().length === 0) {
+                    <p class="text-ink-muted">Aucun événement.</p>
+                  } @else {
+                    <ol class="divide-y divide-line text-sm">
+                      @for (event of events(); track event.id) {
+                        <li class="py-2 break-words">
+                          <span class="font-medium">{{ eventLabels[event.type] }}</span>
+                          @if (event.type !== 'Created') {
+                            : {{ display(event, event.oldValue) }} →
+                            {{ display(event, event.newValue) }}
+                          }
+                          <span class="meta block">
+                            {{ event.actor?.displayName ?? 'Système' }} ·
+                            {{ event.at | date: 'dd/MM/yyyy HH:mm' }}
+                          </span>
+                        </li>
                       }
-                      <span class="block text-ink-muted">
-                        {{ event.actor?.displayName ?? 'Système' }} ·
-                        {{ event.at | date: 'dd/MM/yyyy HH:mm' }}
-                      </span>
-                    </li>
+                    </ol>
                   }
-                </ol>
-              }
-            </section>
+                </section>
+              </div>
+            </div>
           }
         }
       }

@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { debounceTime, firstValueFrom } from 'rxjs';
@@ -27,23 +34,29 @@ const REFRESH_DEBOUNCE_MS = 400;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink, Pager, StatusMessage, StatusBadge, PriorityBadge, SlaBadge],
   template: `
-    <section class="space-y-6" aria-labelledby="tickets-title">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="tickets-title" class="text-2xl font-semibold">Tickets</h1>
+    <section class="page" aria-labelledby="tickets-title">
+      <div class="page-header">
+        <div class="flex flex-wrap items-baseline gap-x-3">
+          <h1 id="tickets-title" class="page-title">Tickets</h1>
+          @if (hasResults()) {
+            <p class="meta" role="status">
+              {{ state.total() }} ticket{{ state.total() > 1 ? 's' : '' }}
+            </p>
+          }
+        </div>
         <a routerLink="/tickets/new" class="btn btn-accent">Nouveau ticket</a>
       </div>
 
+      <!-- One compact bar: every filter stays visible, with its label. -->
       <form
-        class="card grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-x-3 gap-y-3 border-b border-line pb-5 text-sm [&_select]:px-1.5 [&_select]:text-[0.8125rem]"
         role="search"
         aria-label="Filtrer les tickets"
         (submit)="$event.preventDefault(); search(searchInput.value)"
       >
-        <div class="sm:col-span-2 lg:col-span-4">
-          <label for="filter-q" class="mb-1 block text-sm font-medium">
-            Rechercher (titre ou numéro)
-          </label>
-          <div class="flex gap-2">
+        <div class="col-span-full">
+          <label for="filter-q" class="label"> Rechercher (titre ou numéro) </label>
+          <div class="flex max-w-xl gap-2">
             <input
               #searchInput
               id="filter-q"
@@ -58,7 +71,7 @@ const REFRESH_DEBOUNCE_MS = 400;
         </div>
 
         <div>
-          <label for="filter-status" class="mb-1 block text-sm font-medium">Statut</label>
+          <label for="filter-status" class="label">Statut</label>
           <select id="filter-status" class="field" (change)="setFilter('status', value($event))">
             <option value="" [selected]="state.filters().status === ''">Tous les statuts</option>
             @for (status of statuses; track status) {
@@ -70,7 +83,7 @@ const REFRESH_DEBOUNCE_MS = 400;
         </div>
 
         <div>
-          <label for="filter-priority" class="mb-1 block text-sm font-medium">Priorité</label>
+          <label for="filter-priority" class="label">Priorité</label>
           <select
             id="filter-priority"
             class="field"
@@ -89,7 +102,7 @@ const REFRESH_DEBOUNCE_MS = 400;
 
         @if (state.canFilterAssignee()) {
           <div>
-            <label for="filter-assignee" class="mb-1 block text-sm font-medium">Assigné à</label>
+            <label for="filter-assignee" class="label">Assigné à</label>
             <select
               id="filter-assignee"
               class="field"
@@ -110,7 +123,7 @@ const REFRESH_DEBOUNCE_MS = 400;
         }
 
         <div>
-          <label for="filter-category" class="mb-1 block text-sm font-medium">Catégorie</label>
+          <label for="filter-category" class="label">Catégorie</label>
           <select
             id="filter-category"
             class="field"
@@ -128,7 +141,7 @@ const REFRESH_DEBOUNCE_MS = 400;
         </div>
 
         <div>
-          <label for="filter-sort" class="mb-1 block text-sm font-medium">Trier par</label>
+          <label for="filter-sort" class="label">Trier par</label>
           <select id="filter-sort" class="field" (change)="setFilter('sort', value($event))">
             @for (sort of sorts; track sort) {
               <option [value]="sort" [selected]="state.filters().sort === sort">
@@ -139,7 +152,7 @@ const REFRESH_DEBOUNCE_MS = 400;
         </div>
 
         <div>
-          <label for="filter-direction" class="mb-1 block text-sm font-medium">Ordre</label>
+          <label for="filter-direction" class="label">Ordre</label>
           <select
             id="filter-direction"
             class="field"
@@ -154,7 +167,7 @@ const REFRESH_DEBOUNCE_MS = 400;
 
         @if (state.hasActiveFilters()) {
           <div class="flex items-end">
-            <button type="button" class="btn btn-secondary" (click)="reset(searchInput)">
+            <button type="button" class="btn link" (click)="reset(searchInput)">
               Réinitialiser les filtres
             </button>
           </div>
@@ -179,11 +192,8 @@ const REFRESH_DEBOUNCE_MS = 400;
               "
             />
           } @else {
-            <p class="text-sm text-ink-muted" role="status">
-              {{ state.total() }} ticket{{ state.total() > 1 ? 's' : '' }}
-            </p>
             <div
-              class="card table-wrap !p-0"
+              class="table-wrap"
               tabindex="0"
               role="region"
               aria-label="Tableau des tickets, défilement horizontal possible"
@@ -208,21 +218,23 @@ const REFRESH_DEBOUNCE_MS = 400;
                 <tbody>
                   @for (ticket of state.items(); track ticket.id) {
                     <tr>
-                      <td class="whitespace-nowrap">#{{ ticket.number }}</td>
-                      <td>
-                        <a [routerLink]="['/tickets', ticket.id]" class="font-medium">
+                      <td class="mono whitespace-nowrap text-ink-muted">#{{ ticket.number }}</td>
+                      <td class="min-w-60">
+                        <a [routerLink]="['/tickets', ticket.id]" class="link font-medium">
                           {{ ticket.title }}
                         </a>
                         @if (ticket.category) {
-                          <span class="block text-ink-muted">{{ ticket.category.name }}</span>
+                          <span class="block text-[0.8125rem] text-ink-muted">
+                            {{ ticket.category.name }}
+                          </span>
                         }
                         @if (isAgent() && breached(ticket)) {
-                          <app-sla-badge />
+                          <app-sla-badge class="mt-1 block" />
                         }
                       </td>
                       <td><app-status-badge [status]="ticket.status" /></td>
                       <td><app-priority-badge [priority]="ticket.priority" /></td>
-                      <td>
+                      <td class="whitespace-nowrap">
                         @if (isAgent()) {
                           {{ ticket.requester.displayName }}
                         } @else {
@@ -230,9 +242,11 @@ const REFRESH_DEBOUNCE_MS = 400;
                         }
                       </td>
                       @if (isAgent()) {
-                        <td>{{ ticket.assignee?.displayName ?? 'Non assigné' }}</td>
+                        <td class="whitespace-nowrap">
+                          {{ ticket.assignee?.displayName ?? 'Non assigné' }}
+                        </td>
                       }
-                      <td class="whitespace-nowrap">
+                      <td class="mono whitespace-nowrap">
                         {{ ticket.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
                       </td>
                     </tr>
@@ -268,6 +282,10 @@ export class TicketList implements OnInit {
   protected readonly categories = signal<Category[]>([]);
   protected readonly assignees = signal<UserRef[]>([]);
   protected readonly isAgent = this.state.canFilterAssignee;
+  /** A loaded, non-empty list: the header then shows the counter. */
+  protected readonly hasResults = computed(
+    () => !['loading', 'error'].includes(this.state.status()) && this.state.items().length > 0,
+  );
 
   constructor() {
     // Any ticket event may change the list (new ticket, assignment, reply): refresh discreetly.

@@ -15,15 +15,24 @@ import { ArticleSuggestions } from './article-suggestions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink, FieldError, ArticleSuggestions],
   template: `
-    <section class="space-y-6" aria-labelledby="new-ticket-title">
-      <div>
-        <a routerLink="/tickets" class="text-sm">← Retour aux tickets</a>
-        <h1 id="new-ticket-title" class="mt-2 text-2xl font-semibold">Nouveau ticket</h1>
+    <section class="page max-w-[66rem]" aria-labelledby="new-ticket-title">
+      <div class="page-header flex-col !items-start !gap-1">
+        <a routerLink="/tickets" class="back-link">← Retour aux tickets</a>
+        <h1 id="new-ticket-title" class="page-title">Nouveau ticket</h1>
       </div>
 
-      <form class="card space-y-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <!--
+        From 1024 px the suggestions leave the flow for a right column; they stay right after the
+        title in the DOM, so the keyboard order and the one-column layout are unchanged.
+      -->
+      <form
+        class="relative space-y-5 lg:pr-[22rem]"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+      >
         <div>
-          <label for="ticket-title" class="mb-1 block text-sm font-medium">Titre</label>
+          <label for="ticket-title" class="label">Titre</label>
           <input
             id="ticket-title"
             type="text"
@@ -33,13 +42,14 @@ import { ArticleSuggestions } from './article-suggestions';
             formControlName="title"
           />
           <app-field-error [control]="form.controls.title" />
-          <app-article-suggestions [term]="title()" />
+          <app-article-suggestions
+            class="mt-2 block lg:absolute lg:top-0 lg:right-0 lg:mt-0 lg:w-80"
+            [term]="title()"
+          />
         </div>
 
         <div>
-          <label for="ticket-description" class="mb-1 block text-sm font-medium">
-            Description
-          </label>
+          <label for="ticket-description" class="label"> Description </label>
           <textarea
             id="ticket-description"
             class="field"
@@ -47,7 +57,7 @@ import { ArticleSuggestions } from './article-suggestions';
             maxlength="5000"
             formControlName="description"
           ></textarea>
-          <p class="mt-1 text-sm text-ink-muted">
+          <p class="hint">
             Décrivez le problème : ce que vous faisiez, ce qui s’est passé, depuis quand.
           </p>
           <app-field-error [control]="form.controls.description" />
@@ -55,7 +65,7 @@ import { ArticleSuggestions } from './article-suggestions';
 
         <div class="grid gap-5 sm:grid-cols-2">
           <div>
-            <label for="ticket-category" class="mb-1 block text-sm font-medium">Catégorie</label>
+            <label for="ticket-category" class="label">Catégorie</label>
             <select id="ticket-category" class="field" formControlName="categoryId">
               <option value="">Aucune catégorie</option>
               @for (category of categories(); track category.id) {
@@ -65,7 +75,7 @@ import { ArticleSuggestions } from './article-suggestions';
             <app-field-error [control]="form.controls.categoryId" />
           </div>
           <div>
-            <label for="ticket-priority" class="mb-1 block text-sm font-medium">Priorité</label>
+            <label for="ticket-priority" class="label">Priorité</label>
             <select id="ticket-priority" class="field" formControlName="priority">
               @for (priority of priorities; track priority) {
                 <option [value]="priority">{{ priorityLabels[priority] }}</option>
@@ -76,15 +86,12 @@ import { ArticleSuggestions } from './article-suggestions';
         </div>
 
         @if (formError(); as message) {
-          <p
-            class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-            role="alert"
-          >
+          <p class="notice" role="alert">
             {{ message }}
           </p>
         }
 
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-wrap gap-3 border-t border-line pt-5">
           <button type="submit" class="btn btn-accent" [disabled]="busy()">
             {{ busy() ? 'Création…' : 'Créer le ticket' }}
           </button>

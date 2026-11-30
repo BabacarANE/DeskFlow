@@ -39,115 +39,125 @@ const PUBLISH_REFUSED =
       }
       @default {
         @if (article(); as a) {
-          <article class="space-y-6" aria-labelledby="article-title">
-            <div>
-              <a routerLink="/kb" class="text-sm">← Retour à la base de connaissances</a>
-              <div class="mt-2 flex flex-wrap items-center gap-3">
-                <h1 id="article-title" class="text-2xl font-semibold">{{ a.title }}</h1>
+          <article class="page" aria-labelledby="article-title">
+            <div class="page-header flex-col !items-start !gap-1">
+              <a routerLink="/kb" class="back-link">← Retour à la base de connaissances</a>
+              <div class="flex flex-wrap items-center gap-3">
+                <h1 id="article-title" class="page-title">{{ a.title }}</h1>
                 <span class="badge" [class.badge-muted]="a.status === 'Draft'">
                   {{ statusLabels[a.status] }}
                 </span>
               </div>
-              <p class="mt-1 text-sm text-ink-muted">
-                Par {{ a.author.displayName }}
-                @if (a.publishedAt) {
-                  · publié le {{ a.publishedAt | date: 'dd/MM/yyyy' }}
-                } @else {
-                  · créé le {{ a.createdAt | date: 'dd/MM/yyyy' }}
-                }
-              </p>
-              @if (a.tags.length > 0) {
-                <ul class="mt-2 flex flex-wrap gap-1" aria-label="Étiquettes">
-                  @for (tag of a.tags; track tag) {
-                    <li class="badge badge-muted">{{ tag }}</li>
-                  }
-                </ul>
-              }
-              @if (canEdit() && a.sourceTicketId) {
-                <p class="mt-2 text-sm">
-                  Brouillon créé à partir du
-                  <a [routerLink]="['/tickets', a.sourceTicketId]">ticket résolu</a>.
-                </p>
-              }
             </div>
 
-            @if (canEdit()) {
-              <div class="flex flex-wrap items-center gap-3">
-                @if (a.status === 'Draft') {
-                  <button
-                    type="button"
-                    class="btn btn-accent"
-                    [disabled]="busy()"
-                    (click)="publish()"
-                  >
-                    Publier
-                  </button>
-                  <a [routerLink]="['/kb', a.id, 'edit']" class="btn btn-secondary">Modifier</a>
-                } @else {
-                  <a [routerLink]="['/kb', a.id, 'edit']" class="btn btn-secondary">Modifier</a>
-                  @if (confirmUnpublish()) {
-                    <span class="text-sm">
-                      Les demandeurs ne verront plus cet article. Dépublier ?
-                    </span>
-                    <button
-                      type="button"
-                      class="btn btn-secondary"
-                      [disabled]="busy()"
-                      (click)="unpublish()"
-                    >
-                      Confirmer la dépublication
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-secondary"
-                      (click)="confirmUnpublish.set(false)"
-                    >
-                      Annuler
-                    </button>
+            <div
+              class="grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,68ch)_minmax(0,16rem)]"
+            >
+              <!-- Metadata: under the title on small screens, beside the text from 1024 px. -->
+              <div class="space-y-2 lg:col-start-2 lg:row-start-1">
+                <p class="meta">
+                  Par {{ a.author.displayName }}
+                  @if (a.publishedAt) {
+                    · publié le {{ a.publishedAt | date: 'dd/MM/yyyy' }}
                   } @else {
-                    <button
-                      type="button"
-                      class="btn btn-secondary"
-                      [disabled]="busy()"
-                      (click)="confirmUnpublish.set(true)"
-                    >
-                      Dépublier
-                    </button>
+                    · créé le {{ a.createdAt | date: 'dd/MM/yyyy' }}
                   }
+                </p>
+                @if (a.tags.length > 0) {
+                  <ul class="flex flex-wrap gap-1" aria-label="Étiquettes">
+                    @for (tag of a.tags; track tag) {
+                      <li class="badge badge-muted">{{ tag }}</li>
+                    }
+                  </ul>
+                }
+                @if (canEdit() && a.sourceTicketId) {
+                  <p class="text-sm">
+                    Brouillon créé à partir du
+                    <a [routerLink]="['/tickets', a.sourceTicketId]" class="link">ticket résolu</a>.
+                  </p>
                 }
               </div>
-            }
 
-            @if (actionError(); as message) {
-              <p
-                class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                role="alert"
-              >
-                {{ message }}
-              </p>
-            }
-            @if (notice(); as message) {
-              <p
-                class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                role="status"
-              >
-                {{ message }}
-              </p>
-            }
+              <div class="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
+                @if (canEdit()) {
+                  <div class="flex flex-wrap items-center gap-3">
+                    @if (a.status === 'Draft') {
+                      <button
+                        type="button"
+                        class="btn btn-accent"
+                        [disabled]="busy()"
+                        (click)="publish()"
+                      >
+                        Publier
+                      </button>
+                      <a [routerLink]="['/kb', a.id, 'edit']" class="btn btn-secondary">Modifier</a>
+                    } @else {
+                      <a [routerLink]="['/kb', a.id, 'edit']" class="btn btn-secondary">Modifier</a>
+                      @if (confirmUnpublish()) {
+                        <span class="text-sm">
+                          Les demandeurs ne verront plus cet article. Dépublier ?
+                        </span>
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          [disabled]="busy()"
+                          (click)="unpublish()"
+                        >
+                          Confirmer la dépublication
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          (click)="confirmUnpublish.set(false)"
+                        >
+                          Annuler
+                        </button>
+                      } @else {
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          [disabled]="busy()"
+                          (click)="confirmUnpublish.set(true)"
+                        >
+                          Dépublier
+                        </button>
+                      }
+                    }
+                  </div>
+                }
 
-            <div class="space-y-5">
-              <section class="card space-y-1" aria-labelledby="section-symptom">
-                <h2 id="section-symptom" class="text-lg font-semibold">Symptôme</h2>
-                <p class="whitespace-pre-line">{{ a.symptom || 'Non renseigné.' }}</p>
-              </section>
-              <section class="card space-y-1" aria-labelledby="section-cause">
-                <h2 id="section-cause" class="text-lg font-semibold">Cause</h2>
-                <p class="whitespace-pre-line">{{ a.cause || 'Non renseignée.' }}</p>
-              </section>
-              <section class="card space-y-1" aria-labelledby="section-solution">
-                <h2 id="section-solution" class="text-lg font-semibold">Solution</h2>
-                <p class="whitespace-pre-line">{{ a.solution || 'Non renseignée.' }}</p>
-              </section>
+                @if (actionError(); as message) {
+                  <p class="notice" role="alert">
+                    {{ message }}
+                  </p>
+                }
+                @if (notice(); as message) {
+                  <p class="notice" role="status">
+                    {{ message }}
+                  </p>
+                }
+
+                <div class="space-y-6">
+                  <section class="space-y-2" aria-labelledby="section-symptom">
+                    <h2 id="section-symptom" class="section-title">Symptôme</h2>
+                    <p class="break-words whitespace-pre-line">
+                      {{ a.symptom || 'Non renseigné.' }}
+                    </p>
+                  </section>
+                  <section class="section !space-y-2" aria-labelledby="section-cause">
+                    <h2 id="section-cause" class="section-title">Cause</h2>
+                    <p class="break-words whitespace-pre-line">
+                      {{ a.cause || 'Non renseignée.' }}
+                    </p>
+                  </section>
+                  <section class="section !space-y-2" aria-labelledby="section-solution">
+                    <h2 id="section-solution" class="section-title">Solution</h2>
+                    <p class="break-words whitespace-pre-line">
+                      {{ a.solution || 'Non renseignée.' }}
+                    </p>
+                  </section>
+                </div>
+              </div>
             </div>
           </article>
         }
