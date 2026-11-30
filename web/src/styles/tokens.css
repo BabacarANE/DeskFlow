@@ -64,7 +64,8 @@
 /*
  * Readable ground and muted text, whatever surface a company picks (SPEC section 10: 4.5:1 for all
  * text). A surface with an OKLab lightness of 0.86 or more is shown as it is; a darker one is
- * lightened to 0.86 and loses its chroma, which keeps it inside sRGB (dark mode is out of scope).
+ * lightened to 0.86 and its chroma fades with its lightness, down to none at 0.76 and below (dark
+ * mode is out of scope).
  * The muted text keeps its default value on a light surface and darkens with the ground below it.
  * The numbers are checked over the whole colour cube by derived-tints.spec.ts.
  */

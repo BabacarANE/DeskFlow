@@ -28,7 +28,7 @@ Système de design verrouillé de l'interface. Toute évolution d'écran lit ce 
 ## Couleurs
 
 - Source unique des hex : `web/src/styles/tokens.css`. Aucun hex ailleurs (test `no-hardcoded-hex`).
-- Le contenu repose sur un fond lisible dérivé (`--tint-ground`) : la couleur de fond de l’entreprise telle quelle à partir d’une clarté OKLab de 0,86, sinon éclaircie à 0,86 et neutralisée. Le texte atténué est dérivé de ce fond (`#5B6B79` par défaut) avec la syntaxe de couleur relative ; sans elle, le fond est très pâle (6 % de la couleur choisie).
+- Le contenu repose sur un fond lisible dérivé (`--tint-ground`) : la couleur de fond de l’entreprise telle quelle à partir d’une clarté OKLab de 0,86, sinon éclaircie à 0,86, sa chroma diminuant avec sa clarté jusqu’à disparaître à 0,76 et en dessous. Le texte atténué est dérivé de ce fond (`#5B6B79` par défaut) avec la syntaxe de couleur relative ; sans elle, le fond est très pâle (6 % de la couleur choisie).
 - Toute teinte nouvelle est un jeton nommé de `tokens.css`, dérivé des cinq sources, et re-déclaré dans la portée `.theme-scope` pour que l'aperçu du thème le suive. Pas de valeur de couleur improvisée dans un composant.
 - Dosage (SPEC §10) : environ 60 % de surface, 30 % de couleur principale (barre latérale, sélections, badges), 10 % d'accent au plus.
 - Accent : le bouton principal (un seul par écran), la priorité Urgente et les alertes SLA. Jamais en grande surface, jamais pour l'élément de navigation actif.
