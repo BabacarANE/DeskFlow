@@ -267,7 +267,10 @@ body {
   ::before,
   ::after {
     animation: none !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
+    /*
+     * `none`, not a near-zero duration: that would give every element a transition on `all`, so the
+     * drawer would still be hidden when the focus is moved into it.
+     */
+    transition: none !important;
   }
 }

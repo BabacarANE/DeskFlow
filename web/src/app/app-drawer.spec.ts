@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -188,6 +189,15 @@ describe('App, mobile drawer', () => {
     await settle();
     expect(el().querySelector('header')).toBeNull();
     expect(content().hasAttribute('inert')).toBe(false);
+  });
+
+  // jsdom does not run transitions: the style sheet is checked instead.
+  it('removes transitions under reduced motion, so the opened drawer can take the focus', () => {
+    const css = readFileSync('src/styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+
+    expect(reduced).toContain('transition: none !important');
+    expect(reduced).not.toContain('transition-duration');
   });
 
   it('moves focus to the content with the skip link, without following its address', () => {
