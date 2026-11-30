@@ -25,6 +25,19 @@ body {
   outline-offset: 2px;
 }
 
+/* Below 16 px, iOS zooms the page when a field takes the focus. Unlayered: it beats utilities. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+  /* The larger text keeps its room in narrow lists. */
+  select {
+    padding-inline: 0.5rem;
+  }
+}
+
 /*
  * Local theme scope (theme preview). The derived tints are re-declared for it in tokens.css; the
  * five variables themselves are written inline on the container, never on :root. Use --tint-* here:

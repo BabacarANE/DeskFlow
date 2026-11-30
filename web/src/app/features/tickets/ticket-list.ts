@@ -49,7 +49,7 @@ const REFRESH_DEBOUNCE_MS = 400;
 
       <!-- One compact bar: every filter stays visible, with its label. -->
       <form
-        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-x-3 gap-y-3 border-b border-line pb-5 text-sm [&_select]:px-1.5 [&_select]:text-[0.8125rem]"
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-x-3 gap-y-3 border-b border-line pb-5 text-sm pointer-coarse:grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] [&_select]:px-1.5 [&_select]:text-[0.8125rem]"
         role="search"
         aria-label="Filtrer les tickets"
         (submit)="$event.preventDefault(); search(searchInput.value)"
