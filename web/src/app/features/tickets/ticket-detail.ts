@@ -316,15 +316,17 @@ interface Conflict {
                 <dl class="rows text-sm">
                   <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
                     <dt class="text-ink-muted">Demandeur</dt>
-                    <dd>{{ t.requester.displayName }}</dd>
+                    <dd class="min-w-0 break-words">{{ t.requester.displayName }}</dd>
                   </div>
                   <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
                     <dt class="text-ink-muted">Assigné à</dt>
-                    <dd>{{ t.assignee?.displayName ?? 'Non assigné' }}</dd>
+                    <dd class="min-w-0 break-words">
+                      {{ t.assignee?.displayName ?? 'Non assigné' }}
+                    </dd>
                   </div>
                   <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
                     <dt class="text-ink-muted">Catégorie</dt>
-                    <dd>{{ t.category?.name ?? 'Aucune' }}</dd>
+                    <dd class="min-w-0 break-words">{{ t.category?.name ?? 'Aucune' }}</dd>
                   </div>
                   <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
                     <dt class="text-ink-muted">Créé le</dt>

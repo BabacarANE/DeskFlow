@@ -172,7 +172,7 @@ body {
 
   /* Messages: a status is tinted, an error is framed in ink. */
   .notice {
-    @apply rounded-md border border-line bg-primary-soft px-3 py-2.5 text-sm font-medium;
+    @apply rounded-md border border-line bg-primary-soft px-3 py-2.5 text-sm font-medium break-words;
   }
   .notice[role='alert'] {
     @apply border-ink;

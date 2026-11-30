@@ -110,7 +110,7 @@ export const CATEGORY_DUPLICATE_MESSAGE = 'Une catégorie porte déjà ce nom.';
                       </button>
                     </form>
                   } @else {
-                    <span class="flex-1 font-medium">{{ category.name }}</span>
+                    <span class="min-w-0 flex-1 font-medium break-words">{{ category.name }}</span>
                     @if (confirmId() === category.id) {
                       <span class="text-sm">Supprimer cette catégorie ?</span>
                       <button
