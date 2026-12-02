@@ -276,19 +276,65 @@ describe('ThemeSettings', () => {
     expect(items).toContain('Avertissement du serveur.');
   });
 
-  it('warns when the main text lacks contrast on the chosen surface', async () => {
+  it('refuses a too dark surface before any request, with a linked alert and no lightened preview', async () => {
+    const message =
+      'La couleur de fond est trop sombre : choisissez une couleur plus claire (clarté d’au moins 86 %), sinon le texte devient illisible.';
+    await render();
+    type('colorSurface', '#101418');
+    const alert = hex('colorSurface').parentElement?.querySelector('[role="alert"]');
+    expect(alert?.textContent?.trim()).toBe(message);
+    expect(hex('colorSurface').getAttribute('aria-describedby')).toBe('theme-colorSurface-error');
+    expect(alert?.id).toBe('theme-colorSurface-error');
+    // The preview keeps the last accepted surface: it never shows a lightened refused colour.
+    expect(preview().style.getPropertyValue('--color-surface')).toBe('#F4F7FA');
+
+    button('Enregistrer le thème')?.click();
+    await settle();
+    expect(api.updateTheme).not.toHaveBeenCalled();
+    expect(rootVar('--color-surface')).toBe('');
+
+    type('colorSurface', '#E6DFD3');
+    expect(hex('colorSurface').parentElement?.querySelector('[role="alert"]')).toBeNull();
+    expect(preview().style.getPropertyValue('--color-surface')).toBe('#E6DFD3');
+  });
+
+  it('never warns about the text on the surface, which sits on a derived ground', async () => {
     root.style.setProperty('--color-ink', '#14212B');
     try {
       await render();
-      expect(el().querySelector('[aria-label="Avertissements"]')).toBeNull();
       type('colorSurface', '#202830');
-      expect(el().querySelector('[aria-label="Avertissements"]')?.textContent).toContain(
-        'texte principal',
-      );
+      expect(el().querySelector('[aria-label="Avertissements"]')).toBeNull();
+      expect(el().textContent).not.toContain('texte principal');
     } finally {
       root.style.removeProperty('--color-ink');
     }
   });
+
+  it('shows no accent/surface ratio for a legacy dark surface, which is displayed lightened', async () => {
+    api.getTheme.mockReturnValue(of({ ...DEFAULTS, colorSurface: '#101418' }));
+    await render();
+    expect(el().textContent).not.toContain('Contraste entre l’accent et le fond');
+    expect(el().querySelector('[aria-label="Avertissements"]')).toBeNull();
+  });
+
+  for (const status of [422, 400]) {
+    it(`shows the ${status} error of the API under the surface field`, async () => {
+      api.updateTheme.mockReturnValue(
+        throwError(
+          () =>
+            new ApiError(status, 'Certaines informations sont invalides.', null, {
+              colorSurface: ['Refus du serveur.'],
+            }),
+        ),
+      );
+      await render();
+      type('colorSurface', '#FAFAF5');
+      button('Enregistrer le thème')?.click();
+      await settle();
+      expect(hex('colorSurface').parentElement?.textContent).toContain('Refus du serveur.');
+      expect(hex('colorSurface').getAttribute('aria-describedby')).toBe('theme-colorSurface-error');
+    });
+  }
 
   it('keeps the on-colours of the preview and of the application identical', async () => {
     await render();

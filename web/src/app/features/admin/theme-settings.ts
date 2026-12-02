@@ -23,8 +23,10 @@ import {
   ACCENT_CONTRAST_WARNING,
   MIN_TEXT_CONTRAST,
   accentContrastWarning,
+  SURFACE_TOO_DARK_MESSAGE,
   contrastRatio,
   isHexColor,
+  isSurfaceTooDark,
   normalizeHex,
 } from '../../core/theme/contrast';
 import { ThemeService } from '../../core/theme/theme.service';
@@ -57,6 +59,14 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
   return isHexColor(String(control.value).trim())
     ? null
     : { custom: { message: 'Format attendu : #RRGGBB (un dièse et six chiffres hexadécimaux).' } };
+}
+
+/** Same rule as the API: a too dark surface is refused before any request. */
+function surfaceValidator(control: AbstractControl): ValidationErrors | null {
+  const value = String(control.value).trim();
+  return isHexColor(value) && isSurfaceTooDark(value)
+    ? { custom: { message: SURFACE_TOO_DARK_MESSAGE } }
+    : null;
 }
 
 /**
@@ -138,9 +148,9 @@ function hexValidator(control: AbstractControl): ValidationErrors | null {
                 </div>
               }
 
-              <p class="hint tabular-nums">
-                Contraste entre l’accent et le fond : {{ ratioLabel() }}.
-              </p>
+              @if (ratioLabel(); as ratio) {
+                <p class="hint tabular-nums">Contraste entre l’accent et le fond : {{ ratio }}.</p>
+              }
 
               @if (formError(); as message) {
                 <p class="notice" role="alert">
@@ -244,7 +254,7 @@ export class ThemeSettings implements OnInit {
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     colorPrimary: ['', [Validators.required, hexValidator]],
-    colorSurface: ['', [Validators.required, hexValidator]],
+    colorSurface: ['', [Validators.required, hexValidator, surfaceValidator]],
     colorAccent: ['', [Validators.required, hexValidator]],
   });
 
@@ -271,14 +281,12 @@ export class ThemeSettings implements OnInit {
     // Warnings of the API (after a save) and local ones are merged, without duplicates.
     const warnings = new Set<string>(this.serverWarnings());
     if (!theme) return [...warnings];
-    if (accentContrastWarning(theme.colorAccent, theme.colorSurface)) {
+    // The accent is compared with the colour displayed: a legacy dark surface is shown lightened.
+    if (
+      !this.themeService.surfaceRefused(theme.colorSurface) &&
+      accentContrastWarning(theme.colorAccent, theme.colorSurface)
+    ) {
       warnings.add(ACCENT_CONTRAST_WARNING);
-    }
-    const ink = this.themeService.inkContrast(theme.colorSurface);
-    if (ink !== null && ink < MIN_TEXT_CONTRAST) {
-      warnings.add(
-        `Le texte principal n’atteint que ${formatRatio(ink)} de contraste sur cette couleur de fond (4,5:1 recommandé) : choisissez un fond plus clair.`,
-      );
     }
     // Safety net: the text on primary and accent is dark, white or black, whichever reads best.
     for (const [label, color] of [
@@ -297,7 +305,7 @@ export class ThemeSettings implements OnInit {
 
   protected readonly ratioLabel = computed(() => {
     const theme = this.previewTheme();
-    if (!theme) return '';
+    if (!theme || this.themeService.surfaceRefused(theme.colorSurface)) return '';
     return formatRatio(contrastRatio(theme.colorAccent, theme.colorSurface));
   });
 
@@ -362,7 +370,13 @@ export class ThemeSettings implements OnInit {
       this.serverWarnings.set(result.warnings);
       this.savedMessage.set('Thème enregistré : il s’applique maintenant à toute l’application.');
     } catch (err) {
-      if (!(err instanceof ApiError && err.status === 422 && applyFieldErrors(this.form, err))) {
+      if (
+        !(
+          err instanceof ApiError &&
+          (err.status === 400 || err.status === 422) &&
+          applyFieldErrors(this.form, err)
+        )
+      ) {
         this.formError.set(errorMessage(err));
       }
     } finally {
@@ -400,8 +414,13 @@ export class ThemeSettings implements OnInit {
 
   private validColors(previous: Theme): Theme {
     const raw = this.form.getRawValue();
-    const pick = (field: ThemeField) =>
-      isHexColor(raw[field].trim()) ? normalizeHex(raw[field]) : previous[field];
+    const pick = (field: ThemeField) => {
+      const value = raw[field].trim();
+      // A refused surface is not previewed (the page would show a lightened ground instead).
+      const usable =
+        isHexColor(value) && (field !== 'colorSurface' || !this.themeService.surfaceRefused(value));
+      return usable ? normalizeHex(value) : previous[field];
+    };
     return {
       colorPrimary: pick('colorPrimary'),
       colorSurface: pick('colorSurface'),

@@ -16,5 +16,4 @@ La nouvelle barre supérieure est `sticky` et la page n’avait aucune marge de 
 ## Pour l’éviter
 Test de la feuille de style comparant cette marge à la hauteur de la barre.
 
-## Limite connue
-Ce correctif fait remonter une page déjà défilée quand le focus arrive dans la barre (fermeture du menu ou des notifications, Tab). Constaté au second audit ; non corrigé à cette date.
+Ce correctif a lui-même fait sauter la page : voir [034](034-page-jumps-when-focus-enters-sticky-bar.md).

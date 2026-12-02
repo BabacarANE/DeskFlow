@@ -4,8 +4,11 @@ import {
   accentContrastWarning,
   chooseOnColor,
   chosenTextContrast,
+  MIN_SURFACE_LIGHTNESS,
   contrastRatio,
+  isSurfaceTooDark,
   luminance,
+  oklabLightness,
   normalizeHex,
   onColorFor,
 } from './contrast';
@@ -73,5 +76,28 @@ describe('contrast (phase 4)', () => {
 
   it('normalises hex colours to upper case', () => {
     expect(normalizeHex(' #7cc4ee ')).toBe('#7CC4EE');
+  });
+});
+
+describe('surface lightness rule (API: OKLab L at least 0.86)', () => {
+  it('computes OKLab lightness', () => {
+    expect(oklabLightness('#FFFFFF')).toBeCloseTo(1, 3);
+    expect(oklabLightness('#000000')).toBeCloseTo(0, 3);
+    expect(oklabLightness('#808080')).toBeCloseTo(0.5999, 3);
+  });
+
+  it('accepts the default and a warm light surface, refuses dark ones', () => {
+    expect(isSurfaceTooDark('#F4F7FA')).toBe(false);
+    expect(isSurfaceTooDark('#E6DFD3')).toBe(false);
+    expect(isSurfaceTooDark('#101418')).toBe(true);
+    expect(isSurfaceTooDark('#808080')).toBe(true);
+  });
+
+  it('switches exactly at 0.86 along the grey axis', () => {
+    const grey = (n: number) => `#${n.toString(16).padStart(2, '0').repeat(3)}`;
+    const first = Array.from({ length: 256 }, (_, n) => n).find((n) => !isSurfaceTooDark(grey(n)));
+    expect(first).toBeDefined();
+    expect(oklabLightness(grey(first as number))).toBeGreaterThanOrEqual(MIN_SURFACE_LIGHTNESS);
+    expect(oklabLightness(grey((first as number) - 1))).toBeLessThan(MIN_SURFACE_LIGHTNESS);
   });
 });

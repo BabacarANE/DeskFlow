@@ -142,6 +142,35 @@ public class ThemeTests(PostgresFixture postgres) : TicketTestBase(postgres)
     }
 
     [Fact]
+    public async Task A_surface_that_is_too_dark_is_refused_and_nothing_is_stored()
+    {
+        var c = await BuildCompanyAsync("theme-dark");
+        var admin = c.Admin.Session;
+        const string message = "La couleur de fond est trop sombre : choisissez une couleur plus claire (clarté d'au moins 86 %), sinon le texte devient illisible.";
+
+        foreach (var dark in new[] { "#101418", "#808080" })
+        {
+            var response = await admin.PutAsync("/api/v1/theme", new { colorPrimary = "#112233", colorSurface = dark, colorAccent = "#AA0000" });
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+            var errors = (await JsonAsync(response)).GetProperty("errors");
+            Assert.Equal(message, Assert.Single(errors.GetProperty("colorSurface").EnumerateArray()).GetString());
+            Assert.Single(errors.EnumerateObject());
+        }
+
+        Assert.Equal(Defaults, await CurrentAsync(admin));
+
+        // The defaults and a warm light surface are accepted; another company is untouched.
+        foreach (var light in new[] { "#F4F7FA", "#E6DFD3" })
+        {
+            var ok = await admin.PutAsync("/api/v1/theme", new { colorPrimary = "#112233", colorSurface = light, colorAccent = "#AA0000" });
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        }
+
+        var (_, otherAdmin) = await CreateTenantWithAdminAsync("theme-dark-other", "admin@theme-dark-other.test");
+        Assert.Equal(Defaults, await CurrentAsync(otherAdmin));
+    }
+
+    [Fact]
     public async Task A_company_theme_is_invisible_to_and_untouched_by_another_company()
     {
         var alpha = await BuildCompanyAsync("theme-alpha");

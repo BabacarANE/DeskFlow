@@ -37,3 +37,5 @@ Problèmes réels rencontrés pendant le développement, avec cause et solution 
 | [031](031-focus-hidden-under-sticky-bar.md) | Le focus clavier passait sous la barre supérieure sur mobile | Web |
 | [032](032-menu-button-offscreen-large-text.md) | Avec un grand texte sur écran étroit, le bouton « Menu » sortait de l’écran | Web |
 | [033](033-long-unbroken-names-clipped.md) | Un nom très long sans espace était coupé et inaccessible | Web |
+| [034](034-page-jumps-when-focus-enters-sticky-bar.md) | La page remontait quand le focus arrivait dans la barre supérieure (mobile) | Web |
+| [035](035-dark-surface-misleading-warnings.md) | Un fond d’entreprise sombre était éclairci sans le dire, et les avertissements décrivaient une autre couleur | Web |
