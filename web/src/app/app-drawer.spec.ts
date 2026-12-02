@@ -117,6 +117,19 @@ describe('App, mobile drawer', () => {
     expect(skipLink().hasAttribute('inert')).toBe(true);
   });
 
+  it('focuses the first destination without scrolling, the drawer being fixed and sliding in', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    try {
+      await open();
+      const link = navLink('Tickets');
+      const call = focus.mock.instances.findIndex((el) => el === link);
+      expect(call).toBeGreaterThanOrEqual(0);
+      expect(focus.mock.calls[call][0]).toEqual({ preventScroll: true });
+    } finally {
+      focus.mockRestore();
+    }
+  });
+
   it('closes with the same button', async () => {
     await open();
     toggle().click();

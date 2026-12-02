@@ -124,7 +124,7 @@ export function oklabLightness(hex: string): number {
   return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
 }
 
-/** True when the API would refuse this surface colour (400, field colorSurface). */
+/** True when the API would refuse this surface colour (422, field colorSurface). */
 export function isSurfaceTooDark(hex: string): boolean {
   return oklabLightness(hex) < MIN_SURFACE_LIGHTNESS;
 }
