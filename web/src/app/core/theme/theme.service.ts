@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { Theme } from '../api/models';
-import { OnLuminances, chooseOnColor, contrastRatio, isHexColor, luminance } from './contrast';
+import { OnLuminances, chooseOnColor, isHexColor, isSurfaceTooDark, luminance } from './contrast';
 
 const MANAGED_PROPERTIES = [
   '--color-primary',
@@ -52,10 +52,9 @@ export class ThemeService {
     return chooseOnColor(background, this.luminances()).ratio;
   }
 
-  /** Contrast of the main text colour (--color-ink) on a surface, or null when it is unknown. */
-  inkContrast(surface: string): number | null {
-    const ink = getComputedStyle(this.root).getPropertyValue('--color-ink').trim();
-    return isHexColor(ink) ? contrastRatio(ink, surface) : null;
+  /** True when the API refuses this surface (OKLab L under 0.86): it is never previewed. */
+  surfaceRefused(surface: string): boolean {
+    return isHexColor(surface) && isSurfaceTooDark(surface);
   }
 
   reset(): void {

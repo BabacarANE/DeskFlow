@@ -100,3 +100,31 @@ export function chosenTextContrast(
 ): number {
   return chooseOnColor(background, lums).ratio;
 }
+
+/** Lightest-end rule of the API (PUT /theme): a surface darker than this OKLab L is refused. */
+export const MIN_SURFACE_LIGHTNESS = 0.86;
+
+export const SURFACE_TOO_DARK_MESSAGE =
+  'La couleur de fond est trop sombre : choisissez une couleur plus claire (clarté d’au moins 86 %), sinon le texte devient illisible.';
+
+function linearChannel(hex: string, start: number): number {
+  const c = parseInt(hex.slice(start, start + 2), 16) / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+/** OKLab lightness L (0 to 1) of a "#RRGGBB" colour; the same computation as the API. */
+export function oklabLightness(hex: string): number {
+  if (!isHexColor(hex)) throw new Error(`Invalid colour: ${hex}`);
+  const r = linearChannel(hex, 1);
+  const g = linearChannel(hex, 3);
+  const b = linearChannel(hex, 5);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+}
+
+/** True when the API would refuse this surface colour (400, field colorSurface). */
+export function isSurfaceTooDark(hex: string): boolean {
+  return oklabLightness(hex) < MIN_SURFACE_LIGHTNESS;
+}

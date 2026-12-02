@@ -63,4 +63,27 @@ test.describe('company theme', () => {
       await context.close();
     }
   });
+
+  test('a too dark background is refused with a message, and never saved', async ({ browser }) => {
+    const { context, page } = await newSession(browser, 'admin');
+    try {
+      await page.goto('/admin');
+      await page.getByRole('tab', { name: 'Thème' }).click();
+      const surface = page.getByLabel('Code hexadécimal : Couleur de fond');
+      await surface.fill('#101418');
+      const alert = page.locator('#theme-colorSurface-error');
+      await expect(alert).toHaveText(
+        'La couleur de fond est trop sombre : choisissez une couleur plus claire (clarté d’au moins 86 %), sinon le texte devient illisible.',
+      );
+      await expect(surface).toHaveAttribute('aria-describedby', 'theme-colorSurface-error');
+      let saved = false;
+      page.on('request', (r) => (saved ||= r.method() === 'PUT' && r.url().includes('/theme')));
+      await page.getByRole('button', { name: 'Enregistrer le thème' }).click();
+      await expect(alert).toBeVisible();
+      expect(saved, 'no request was sent').toBe(false);
+      expect(await rootVar(page, '--color-surface')).toBe(DEFAULTS['--color-surface']);
+    } finally {
+      await context.close();
+    }
+  });
 });
