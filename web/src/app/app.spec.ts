@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
@@ -93,13 +94,36 @@ describe('App', () => {
 
     // A dark primary needs white text...
     expect(document.documentElement.style.getPropertyValue('--on-primary')).toBe('var(--on-light)');
-    // ...so no navigation state may paint a light background behind it.
+    // ...so no navigation state may paint a light background behind that text. The links take their
+    // colours from .side-link (shell.css), never from a utility class.
     const links = Array.from(el.querySelectorAll('nav a'));
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) {
-      expect(link.className).not.toMatch(/\bbg-|hover:bg-/);
+      expect(link.classList).toContain('side-link');
+      expect(link.className).not.toMatch(/\bbg-|hover:bg-|\btext-/);
     }
-    const active = el.querySelector('nav a[aria-current="page"]');
-    expect(active?.className).toContain('border-current');
+    expect(el.querySelectorAll('nav a[aria-current="page"]')).toHaveLength(1);
+  });
+
+  it('only gives a navigation link a background together with the ink text colour', () => {
+    const css = readFileSync('src/styles/shell.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g), ([, selector, body]) => ({
+      selector: selector.trim(),
+      body,
+    })).filter((rule) => rule.selector.includes('.side-link'));
+
+    const base = rules.find((rule) => rule.selector === '.side-link');
+    expect(base?.body).toMatch(/(^|;)\s*color:\s*var\(--on-primary\)/);
+    expect(base?.body).not.toContain('background');
+
+    const painted = rules.filter((rule) => rule.body.includes('background'));
+    expect(painted.map((rule) => rule.selector)).toEqual([".side-link[aria-current='page']"]);
+    expect(painted[0].body).toContain('background: var(--color-card)');
+    expect(painted[0].body).toMatch(/(^|;)\s*color:\s*var\(--color-ink\)/);
+    // On a primary as light as that ground, the outline and the weight still mark the current page.
+    expect(painted[0].body).toMatch(/border-color:\s*var\(--color-ink\)/);
+    expect(painted[0].body).toMatch(/font-weight:\s*600/);
+    // Full opacity on the primary colour: a faded label would fall below 4.5:1.
+    expect(rules.some((rule) => rule.body.includes('opacity'))).toBe(false);
   });
 });

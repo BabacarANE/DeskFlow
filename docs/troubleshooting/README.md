@@ -31,3 +31,9 @@ Problèmes réels rencontrés pendant le développement, avec cause et solution 
 | [025](025-empty-body-500.md) | Un corps vide, `null` ou d'un mauvais type répondait 500 | API |
 | [026](026-sr-only-in-scroll-table-page-overflow.md) | Défilement horizontal de la page sur mobile (`sr-only` dans un tableau défilant) | Web |
 | [027](027-oauth-redirect-uri-missing-port.md) | L'URI de redirection OAuth envoyée au fournisseur perdait le port 8080 | Docker |
+| [028](028-skip-link-reloads-page.md) | Le lien « Aller au contenu » rechargeait la page et changeait d’écran | Web |
+| [029](029-drawer-focus-reduced-motion.md) | Menu mobile : le focus restait sur le bouton quand les animations sont réduites | Web |
+| [030](030-tenant-theme-unreadable-text.md) | Texte illisible avec certains thèmes d’entreprise | Web |
+| [031](031-focus-hidden-under-sticky-bar.md) | Le focus clavier passait sous la barre supérieure sur mobile | Web |
+| [032](032-menu-button-offscreen-large-text.md) | Avec un grand texte sur écran étroit, le bouton « Menu » sortait de l’écran | Web |
+| [033](033-long-unbroken-names-clipped.md) | Un nom très long sans espace était coupé et inaccessible | Web |

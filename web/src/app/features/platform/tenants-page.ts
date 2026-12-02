@@ -18,24 +18,24 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, ReactiveFormsModule, FieldError, Pager, StatusMessage],
   template: `
-    <div class="space-y-10">
-      <h1 class="text-2xl font-semibold">Entreprises</h1>
+    <div class="page !gap-8">
+      <div class="page-header">
+        <h1 class="page-title">Entreprises</h1>
+      </div>
 
-      <section class="card space-y-4" aria-labelledby="create-title">
-        <h2 id="create-title" class="text-xl font-semibold">Créer une entreprise</h2>
+      <section class="max-w-3xl space-y-4" aria-labelledby="create-title">
+        <h2 id="create-title" class="section-title">Créer une entreprise</h2>
         <p class="text-sm text-ink-muted">
           Le premier administrateur reçoit une invitation par e-mail.
         </p>
         <form class="grid gap-4 sm:grid-cols-2" [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <div>
-            <label for="tenant-name" class="mb-1 block text-sm font-medium">Nom</label>
+            <label for="tenant-name" class="label">Nom</label>
             <input id="tenant-name" type="text" class="field" formControlName="name" />
             <app-field-error [control]="form.controls.name" />
           </div>
           <div>
-            <label for="tenant-slug" class="mb-1 block text-sm font-medium">
-              Identifiant (slug)
-            </label>
+            <label for="tenant-slug" class="label"> Identifiant (slug) </label>
             <input
               id="tenant-slug"
               type="text"
@@ -43,15 +43,11 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
               autocapitalize="none"
               formControlName="slug"
             />
-            <p class="mt-1 text-xs text-ink-muted">
-              Minuscules, chiffres et tirets, par exemple « acme-sas ».
-            </p>
+            <p class="hint">Minuscules, chiffres et tirets, par exemple « acme-sas ».</p>
             <app-field-error [control]="form.controls.slug" />
           </div>
           <div class="sm:col-span-2">
-            <label for="tenant-admin" class="mb-1 block text-sm font-medium">
-              E-mail du premier administrateur
-            </label>
+            <label for="tenant-admin" class="label"> E-mail du premier administrateur </label>
             <input
               id="tenant-admin"
               type="email"
@@ -68,31 +64,22 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
           </div>
         </form>
         @if (formError(); as message) {
-          <p
-            class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-            role="alert"
-          >
+          <p class="notice" role="alert">
             {{ message }}
           </p>
         }
         @if (success(); as message) {
-          <p
-            class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-            role="status"
-          >
+          <p class="notice" role="status">
             {{ message }}
           </p>
         }
       </section>
 
-      <section class="card space-y-4" aria-labelledby="tenants-title">
-        <h2 id="tenants-title" class="text-xl font-semibold">Liste des entreprises</h2>
+      <section class="section" aria-labelledby="tenants-title">
+        <h2 id="tenants-title" class="section-title">Liste des entreprises</h2>
 
         @if (actionError(); as message) {
-          <p
-            class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-            role="alert"
-          >
+          <p class="notice" role="alert">
             {{ message }}
           </p>
         }
@@ -126,14 +113,14 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
                     @for (tenant of tenants(); track tenant.id) {
                       <tr>
                         <td class="font-medium">{{ tenant.name }}</td>
-                        <td>{{ tenant.slug }}</td>
+                        <td class="mono whitespace-nowrap">{{ tenant.slug }}</td>
                         <td>
                           <span class="badge" [class.badge-muted]="!tenant.isActive">
                             {{ tenant.isActive ? 'Active' : 'Suspendue' }}
                           </span>
                         </td>
-                        <td>{{ tenant.createdAt | date: 'dd/MM/yyyy' }}</td>
-                        <td class="text-right">
+                        <td class="mono">{{ tenant.createdAt | date: 'dd/MM/yyyy' }}</td>
+                        <td class="whitespace-nowrap text-right">
                           @if (confirmId() === tenant.id) {
                             <button
                               type="button"

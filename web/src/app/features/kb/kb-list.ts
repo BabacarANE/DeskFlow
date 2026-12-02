@@ -39,22 +39,22 @@ interface Params {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, FormsModule, RouterLink, Pager, StatusMessage],
   template: `
-    <section class="space-y-6" aria-labelledby="kb-title">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="kb-title" class="text-2xl font-semibold">Base de connaissances</h1>
+    <section class="page" aria-labelledby="kb-title">
+      <div class="page-header">
+        <h1 id="kb-title" class="page-title">Base de connaissances</h1>
         @if (canEdit()) {
           <a routerLink="/kb/new" class="btn btn-accent">Nouvel article</a>
         }
       </div>
 
       <form
-        class="card flex flex-wrap items-end gap-4"
+        class="flex flex-wrap items-end gap-3"
         role="search"
         aria-label="Rechercher dans la base de connaissances"
         (ngSubmit)="searchNow()"
       >
-        <div class="min-w-56 flex-1">
-          <label for="kb-search" class="mb-1 block text-sm font-medium">Rechercher</label>
+        <div class="max-w-xl min-w-56 flex-1">
+          <label for="kb-search" class="label">Rechercher</label>
           <input
             id="kb-search"
             type="search"
@@ -69,7 +69,7 @@ interface Params {
         </div>
         @if (canEdit()) {
           <div>
-            <label for="kb-status" class="mb-1 block text-sm font-medium">Statut</label>
+            <label for="kb-status" class="label">Statut</label>
             <select
               id="kb-status"
               class="field"
@@ -99,21 +99,21 @@ interface Params {
           @if (articles().length === 0) {
             <app-status-message kind="empty" [message]="emptyMessage()" />
           } @else {
-            <ul class="space-y-3">
+            <ul class="rows">
               @for (article of articles(); track article.id) {
-                <li class="card space-y-2">
+                <li class="space-y-1.5 py-4">
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-lg font-semibold">
-                      <a [routerLink]="['/kb', article.id]">{{ article.title }}</a>
+                    <h2 class="section-title">
+                      <a [routerLink]="['/kb', article.id]" class="link">{{ article.title }}</a>
                     </h2>
                     <span class="badge" [class.badge-muted]="article.status === 'Draft'">
                       {{ statusLabels[article.status] }}
                     </span>
                   </div>
                   @if (article.excerpt) {
-                    <p class="text-sm">{{ article.excerpt }}</p>
+                    <p class="max-w-[68ch] break-words text-sm">{{ article.excerpt }}</p>
                   }
-                  <div class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+                  <div class="meta flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     @if (article.publishedAt) {
                       <span>Publié le {{ article.publishedAt | date: 'dd/MM/yyyy' }}</span>
                     } @else {

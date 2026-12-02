@@ -9,7 +9,9 @@ import { TicketPriority, TicketStatus } from '../../core/api/models';
 @Component({
   selector: 'app-status-badge',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="badge" [class]="css()">{{ label() }}</span>`,
+  template: `<span class="badge badge-status" [class]="css()" [attr.data-status]="status()">{{
+    label()
+  }}</span>`,
 })
 export class StatusBadge {
   readonly status = input.required<TicketStatus>();

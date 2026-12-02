@@ -46,7 +46,7 @@ import { RealtimeService } from '../core/realtime/realtime.service';
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       @if (state.unreadCount() > 0) {
-        <span class="badge" aria-hidden="true">{{ countText() }}</span>
+        <span class="badge font-mono tabular-nums" aria-hidden="true">{{ countText() }}</span>
       }
     </button>
 
@@ -59,6 +59,8 @@ import { RealtimeService } from '../core/realtime/realtime.service';
       [cdkConnectedOverlayOrigin]="origin"
       [cdkConnectedOverlayOpen]="isOpen()"
       [cdkConnectedOverlayPositions]="positions"
+      [cdkConnectedOverlayPush]="true"
+      [cdkConnectedOverlayViewportMargin]="8"
       (overlayKeydown)="onKeydown($event)"
       (overlayOutsideClick)="onOutsideClick($event)"
       (attach)="focusFirst()"
@@ -68,11 +70,12 @@ import { RealtimeService } from '../core/realtime/realtime.service';
         #panel
         role="dialog"
         aria-label="Notifications"
+        data-notification-panel
         tabindex="-1"
-        class="w-80 max-w-[calc(100vw-2rem)] space-y-3 rounded-lg border border-line bg-surface p-4 text-ink shadow-lg"
+        class="shadow-float w-80 max-w-[calc(100vw-1rem)] space-y-3 rounded-panel border border-line-strong bg-card p-4 text-ink"
       >
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-semibold">Notifications</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="section-title">Notifications</h2>
           @if (state.unreadCount() > 0) {
             <button type="button" class="btn btn-secondary btn-small" (click)="markAll()">
               Tout marquer comme lu
@@ -81,7 +84,7 @@ import { RealtimeService } from '../core/realtime/realtime.service';
         </div>
 
         @if (realtime.status() === 'offline') {
-          <p class="text-sm text-ink-muted">
+          <p class="notice">
             Temps réel indisponible : reconnexion en cours. Les tickets restent à jour au
             rechargement.
           </p>
@@ -90,17 +93,17 @@ import { RealtimeService } from '../core/realtime/realtime.service';
         @if (state.items().length === 0) {
           <p class="text-sm text-ink-muted">Aucune notification pour le moment.</p>
         } @else {
-          <ul class="max-h-96 divide-y divide-line overflow-y-auto">
+          <ul class="rows max-h-96 overflow-y-auto">
             @for (item of state.items(); track item.id) {
               <li>
                 <button
                   type="button"
-                  class="block min-h-11 w-full px-1 py-2 text-left text-sm hover:bg-primary-soft"
+                  class="block min-h-11 w-full cursor-pointer px-1 py-2 text-left text-sm hover:bg-hover focus-visible:-outline-offset-2"
                   [class.font-semibold]="!item.read"
                   (click)="open(item)"
                 >
                   <span class="block">{{ item.text }}</span>
-                  <span class="block text-xs font-normal text-ink-muted">
+                  <span class="meta block font-normal">
                     {{ item.at | date: 'dd/MM HH:mm' }}{{ item.read ? '' : ' · Non lue' }}
                   </span>
                 </button>
@@ -122,9 +125,12 @@ export class NotificationBell {
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   protected readonly isOpen = signal(false);
+  /** Below or above the bell, aligned on the side that fits (top bar or foot of the side rail). */
   protected readonly positions: ConnectedPosition[] = [
     { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 8 },
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 8 },
     { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -8 },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -8 },
   ];
 
   protected readonly countText = computed(() => {

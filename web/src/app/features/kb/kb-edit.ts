@@ -56,10 +56,10 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
         <app-status-message kind="error" [message]="loadError()" (retry)="load()" />
       }
       @default {
-        <section class="space-y-6" aria-labelledby="edit-title">
-          <div>
-            <a [routerLink]="cancelLink()" class="text-sm">← Retour</a>
-            <h1 id="edit-title" class="mt-2 text-2xl font-semibold">
+        <section class="page max-w-4xl" aria-labelledby="edit-title">
+          <div class="page-header flex-col !items-start !gap-1">
+            <a [routerLink]="cancelLink()" class="back-link">← Retour</a>
+            <h1 id="edit-title" class="page-title">
               {{ articleId() ? 'Modifier l’article' : 'Nouvel article' }}
             </h1>
             @if (status() === 'Published') {
@@ -69,9 +69,9 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
             }
           </div>
 
-          <form class="card space-y-5" [formGroup]="form" (ngSubmit)="submit(false)" novalidate>
+          <form class="space-y-5" [formGroup]="form" (ngSubmit)="submit(false)" novalidate>
             <div>
-              <label for="article-title-input" class="mb-1 block text-sm font-medium">Titre</label>
+              <label for="article-title-input" class="label">Titre</label>
               <input
                 id="article-title-input"
                 type="text"
@@ -85,7 +85,7 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
             </div>
 
             <div>
-              <label for="article-symptom" class="mb-1 block text-sm font-medium">Symptôme</label>
+              <label for="article-symptom" class="label">Symptôme</label>
               <textarea
                 id="article-symptom"
                 class="field"
@@ -96,7 +96,7 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
                   describe(form.controls.symptom, 'article-symptom-error', 'article-symptom-hint')
                 "
               ></textarea>
-              <p id="article-symptom-hint" class="mt-1 text-sm text-ink-muted">
+              <p id="article-symptom-hint" class="hint">
                 Ce que l’utilisateur observe : message d’erreur, comportement. Obligatoire pour
                 publier.
               </p>
@@ -104,7 +104,7 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
             </div>
 
             <div>
-              <label for="article-cause" class="mb-1 block text-sm font-medium">Cause</label>
+              <label for="article-cause" class="label">Cause</label>
               <textarea
                 id="article-cause"
                 class="field"
@@ -115,14 +115,12 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
                   describe(form.controls.cause, 'article-cause-error', 'article-cause-hint')
                 "
               ></textarea>
-              <p id="article-cause-hint" class="mt-1 text-sm text-ink-muted">
-                Pourquoi cela arrive. Facultative.
-              </p>
+              <p id="article-cause-hint" class="hint">Pourquoi cela arrive. Facultative.</p>
               <app-field-error [control]="form.controls.cause" errorId="article-cause-error" />
             </div>
 
             <div>
-              <label for="article-solution" class="mb-1 block text-sm font-medium">Solution</label>
+              <label for="article-solution" class="label">Solution</label>
               <textarea
                 id="article-solution"
                 class="field"
@@ -137,7 +135,7 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
                   )
                 "
               ></textarea>
-              <p id="article-solution-hint" class="mt-1 text-sm text-ink-muted">
+              <p id="article-solution-hint" class="hint">
                 Les étapes pour résoudre le problème. Obligatoire pour publier.
               </p>
               <app-field-error
@@ -147,7 +145,7 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
             </div>
 
             <div>
-              <label for="article-tags" class="mb-1 block text-sm font-medium">Étiquettes</label>
+              <label for="article-tags" class="label">Étiquettes</label>
               <input
                 id="article-tags"
                 type="text"
@@ -158,7 +156,7 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
                   describe(form.controls.tags, 'article-tags-error', 'article-tags-hint')
                 "
               />
-              <p id="article-tags-hint" class="mt-1 text-sm text-ink-muted">
+              <p id="article-tags-hint" class="hint">
                 Séparées par des virgules : {{ tagMaxCount }} au plus, {{ tagMaxLength }} caractères
                 chacune. {{ tagCount() }} sur {{ tagMaxCount }}.
               </p>
@@ -166,15 +164,12 @@ function tagsValidator(control: AbstractControl): ValidationErrors | null {
             </div>
 
             @if (formError(); as message) {
-              <p
-                class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                role="alert"
-              >
+              <p class="notice" role="alert">
                 {{ message }}
               </p>
             }
 
-            <div class="flex flex-wrap gap-3">
+            <div class="flex flex-wrap gap-3 border-t border-line pt-5">
               <button type="submit" class="btn btn-accent" [disabled]="busy()">
                 {{ busy() ? 'Enregistrement…' : 'Enregistrer' }}
               </button>

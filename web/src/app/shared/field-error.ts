@@ -20,7 +20,7 @@ const MESSAGES: Record<string, (e: Record<string, unknown>) => string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (message(); as text) {
-      <p class="mt-1 text-sm font-medium" role="alert" [attr.id]="errorId()">{{ text }}</p>
+      <p class="field-error" role="alert" [attr.id]="errorId()">{{ text }}</p>
     }
   `,
 })

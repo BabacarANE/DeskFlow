@@ -3,21 +3,23 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 /** Loading, empty or error block shared by every list (SPEC section 10). */
 @Component({
   selector: 'app-status-message',
+  host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @switch (kind()) {
       @case ('loading') {
-        <p class="py-6 text-center text-ink-muted" role="status">
+        <p class="meta" role="status">
           {{ message() || 'Chargement…' }}
         </p>
+        <div class="skeleton mt-2" aria-hidden="true"><span></span><span></span><span></span></div>
       }
       @case ('empty') {
-        <p class="py-6 text-center text-ink-muted">{{ message() }}</p>
+        <p class="border-y border-line py-8 text-ink-muted">{{ message() }}</p>
       }
       @case ('error') {
-        <div class="rounded-md border border-line bg-primary-soft p-4" role="alert">
-          <p class="font-medium">{{ message() }}</p>
-          <button type="button" class="btn btn-secondary btn-small mt-3" (click)="retry.emit()">
+        <div class="notice flex flex-wrap items-center justify-between gap-3" role="alert">
+          <p>{{ message() }}</p>
+          <button type="button" class="btn btn-secondary btn-small" (click)="retry.emit()">
             Réessayer
           </button>
         </div>

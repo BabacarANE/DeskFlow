@@ -18,18 +18,18 @@ export const SUGGESTION_COUNT = 5;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <div class="mt-2">
+    <div>
       <!-- Only the short summary is announced, not the whole list a second time. -->
       <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
       @if (suggestions().length > 0) {
-        <div class="rounded-md border border-line bg-primary-soft p-3">
-          <p id="suggestions-title" class="text-sm font-medium">
+        <div class="rounded-panel border border-line bg-card px-4 py-3">
+          <p id="suggestions-title" class="text-sm font-semibold">
             Ces articles pourraient vous aider
           </p>
-          <ul class="mt-1 list-disc space-y-1 pl-5 text-sm" aria-labelledby="suggestions-title">
+          <ul class="mt-2 divide-y divide-line text-sm" aria-labelledby="suggestions-title">
             @for (article of suggestions(); track article.id) {
-              <li>
-                <a [routerLink]="['/kb', article.id]" target="_blank" rel="noopener">
+              <li class="py-2">
+                <a [routerLink]="['/kb', article.id]" target="_blank" rel="noopener" class="link">
                   {{ article.title }}
                   <span class="sr-only">(s’ouvre dans un nouvel onglet)</span>
                 </a>

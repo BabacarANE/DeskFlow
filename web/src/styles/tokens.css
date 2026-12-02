@@ -1,6 +1,6 @@
 /*
- * Locked palette (SPEC section 10). The only place hex values are allowed.
- * Per-tenant themes override these variables on :root at runtime (ThemeService).
+ * Locked palette (SPEC section 10) and design tokens (design.md). The only place hex values are
+ * allowed. Per-tenant themes override the colour variables on :root at runtime (ThemeService).
  */
 @theme static {
   --color-primary: #7cc4ee; /* Bleu ciel */
@@ -8,6 +8,13 @@
   --color-accent: #d63a14; /* Rouge ambré */
   --color-ink: #14212b;
   --color-ink-muted: #5b6b79;
+
+  /* Self-hosted faces (@fontsource-variable, OFL-1.1), registered in angular.json. */
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+
+  --radius-panel: 0.625rem; /* 10 px: panels. Controls and badges use rounded-md, 6 px. */
 }
 
 :root {
@@ -20,17 +27,69 @@
 }
 
 /*
- * Tints derived from the tenant colours. They live on :root (not in @theme) so that Tailwind
- * does not inline the current palette: they keep following the runtime theme, with no hex.
+ * Tints derived from the tenant colours. They live outside @theme so that Tailwind does not inline
+ * the current palette (troubleshooting 002): they keep following the runtime theme, with no hex.
+ * They are declared for :root and for .theme-scope, because a custom property is resolved where it
+ * is declared: a local scope (theme preview) must re-declare them to follow (troubleshooting 019).
  */
-:root {
-  --tint-primary: color-mix(in srgb, var(--color-primary) 22%, white);
-  --tint-card: color-mix(in srgb, var(--color-surface) 35%, white);
-  --tint-line: color-mix(in srgb, var(--color-ink) 18%, var(--color-surface));
+:root,
+.theme-scope {
+  /*
+   * Ground of the content: every text sits on it or on a lighter tint derived from it. Fallback for
+   * browsers without relative colours: a very pale tint, readable with the fixed muted text.
+   */
+  --tint-ground: color-mix(in oklab, var(--color-surface) 6%, white);
+  /* Selections, badges and notices. Text on it is always --color-ink, never the muted one. */
+  --tint-primary: color-mix(in oklab, var(--color-primary) 20%, white);
+  /* Panels, fields and secondary buttons. */
+  --tint-card: color-mix(in oklab, var(--tint-ground) 35%, white);
+  /* Discreet hover of rows and fields: neutral, so muted text stays readable on it. */
+  --tint-hover: color-mix(in oklab, var(--color-ink) 4%, var(--tint-card));
+  /* Hairlines, and the stronger border of controls (3:1 on the default surface). */
+  --tint-line: color-mix(in oklab, var(--color-ink) 15%, var(--tint-ground));
+  --tint-line-strong: color-mix(in oklab, var(--color-ink) 48%, var(--tint-ground));
+  /* Rules drawn on the primary colour (side rail). Never used for text. */
+  --tint-on-primary-line: color-mix(in oklab, var(--on-primary) 45%, var(--color-primary));
+  /* Hover border of the accent button: moves towards its text colour, the fill never changes. */
+  --tint-accent-edge: color-mix(in oklab, var(--on-accent) 65%, var(--color-accent));
+  /* The ink panel of the sign-in page. */
+  --tint-on-ink-muted: color-mix(in oklab, var(--tint-ground) 74%, var(--color-ink));
+  --tint-on-ink-line: color-mix(in oklab, var(--tint-ground) 22%, var(--color-ink));
+  --tint-on-ink-signal: color-mix(in oklab, var(--color-primary) 55%, var(--tint-ground));
+  /* Behind the mobile drawer, and the only shadow (floating layers). */
+  --tint-scrim: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  --shadow-float: 0 1px 2px color-mix(in oklab, var(--color-ink) 22%, transparent);
+}
+
+/*
+ * Readable ground and muted text, whatever surface a company picks (SPEC section 10: 4.5:1 for all
+ * text). A surface with an OKLab lightness of 0.86 or more is shown as it is; a darker one is
+ * lightened to 0.86 and its chroma fades with its lightness, down to none at 0.76 and below (dark
+ * mode is out of scope).
+ * The muted text keeps its default value on a light surface and darkens with the ground below it.
+ * The numbers are checked over the whole colour cube by derived-tints.spec.ts.
+ */
+@supports (color: oklab(from white l a b)) {
+  :root,
+  .theme-scope {
+    --tint-ground: oklab(
+      from var(--color-surface) max(l, 0.86) calc(a * clamp(0, 1 - (0.86 - l) * 10, 1))
+        calc(b * clamp(0, 1 - (0.86 - l) * 10, 1))
+    );
+    --color-ink-muted: oklab(
+      from var(--tint-ground) min(0.5196, calc(l * 0.8 - 0.25)) -0.01253 -0.02664
+    );
+  }
 }
 
 @theme static inline {
+  --color-ground: var(--tint-ground);
   --color-primary-soft: var(--tint-primary);
   --color-card: var(--tint-card);
+  --color-hover: var(--tint-hover);
   --color-line: var(--tint-line);
+  --color-line-strong: var(--tint-line-strong);
+  --color-on-ink-muted: var(--tint-on-ink-muted);
+  --color-on-ink-line: var(--tint-on-ink-line);
+  --color-on-ink-signal: var(--tint-on-ink-signal);
 }

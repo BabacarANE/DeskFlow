@@ -54,9 +54,9 @@ function resolutionValidator(control: AbstractControl): ValidationErrors | null 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, FieldError, StatusMessage],
   template: `
-    <section class="card space-y-4" aria-labelledby="sla-title">
-      <h2 id="sla-title" class="text-xl font-semibold">Délais de service (SLA)</h2>
-      <p class="text-sm text-ink-muted">
+    <section class="max-w-4xl space-y-4" aria-labelledby="sla-title">
+      <h2 id="sla-title" class="section-title">Délais de service (SLA)</h2>
+      <p class="max-w-[70ch] text-sm text-ink-muted">
         Durées en minutes, de {{ min }} à {{ max }} (30 jours). Les nouveaux délais ne s’appliquent
         qu’aux nouveaux tickets : les échéances déjà posées ne sont pas recalculées.
       </p>
@@ -93,7 +93,7 @@ function resolutionValidator(control: AbstractControl): ValidationErrors | null 
                         <input
                           type="number"
                           inputmode="numeric"
-                          class="field max-w-40"
+                          class="field mono max-w-40 min-w-28"
                           [id]="'sla-first-' + i"
                           formControlName="first"
                           [attr.aria-describedby]="
@@ -104,7 +104,7 @@ function resolutionValidator(control: AbstractControl): ValidationErrors | null 
                             )
                           "
                         />
-                        <p class="mt-1 text-sm text-ink-muted" [id]="'sla-first-' + i + '-hint'">
+                        <p class="meta mt-1.5" [id]="'sla-first-' + i + '-hint'">
                           {{ readable(row.controls.first.value) }}
                         </p>
                         <app-field-error
@@ -119,7 +119,7 @@ function resolutionValidator(control: AbstractControl): ValidationErrors | null 
                         <input
                           type="number"
                           inputmode="numeric"
-                          class="field max-w-40"
+                          class="field mono max-w-40 min-w-28"
                           [id]="'sla-resolution-' + i"
                           formControlName="resolution"
                           [attr.aria-describedby]="
@@ -130,10 +130,7 @@ function resolutionValidator(control: AbstractControl): ValidationErrors | null 
                             )
                           "
                         />
-                        <p
-                          class="mt-1 text-sm text-ink-muted"
-                          [id]="'sla-resolution-' + i + '-hint'"
-                        >
+                        <p class="meta mt-1.5" [id]="'sla-resolution-' + i + '-hint'">
                           {{ readable(row.controls.resolution.value) }}
                         </p>
                         <app-field-error
@@ -148,20 +145,14 @@ function resolutionValidator(control: AbstractControl): ValidationErrors | null 
             </div>
 
             @if (formError().length > 0) {
-              <div
-                class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                role="alert"
-              >
+              <div class="notice" role="alert">
                 @for (message of formError(); track message) {
                   <p>{{ message }}</p>
                 }
               </div>
             }
             @if (saved()) {
-              <p
-                class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-                role="status"
-              >
+              <p class="notice" role="status">
                 Délais enregistrés. Ils s’appliquent aux tickets créés à partir de maintenant.
               </p>
             }

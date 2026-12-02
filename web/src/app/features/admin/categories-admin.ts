@@ -28,13 +28,11 @@ export const CATEGORY_DUPLICATE_MESSAGE = 'Une catégorie porte déjà ce nom.';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, FieldError, StatusMessage],
   template: `
-    <section class="card space-y-4" aria-labelledby="categories-title">
-      <h2 id="categories-title" tabindex="-1" class="text-xl font-semibold">Catégories</h2>
+    <section class="max-w-3xl space-y-4" aria-labelledby="categories-title">
+      <h2 id="categories-title" tabindex="-1" class="section-title">Catégories</h2>
 
       <form [formGroup]="addForm" (ngSubmit)="add()" novalidate class="space-y-1">
-        <label for="category-new" class="mb-1 block text-sm font-medium">
-          Nouvelle catégorie
-        </label>
+        <label for="category-new" class="label"> Nouvelle catégorie </label>
         <div class="flex flex-wrap items-start gap-2">
           <div class="min-w-48 flex-1">
             <input
@@ -53,10 +51,7 @@ export const CATEGORY_DUPLICATE_MESSAGE = 'Une catégorie porte déjà ce nom.';
       </form>
 
       @if (actionError(); as message) {
-        <p
-          class="rounded-md border border-line bg-primary-soft p-3 text-sm font-medium"
-          role="alert"
-        >
+        <p class="notice" role="alert">
           {{ message }}
         </p>
       }
@@ -72,9 +67,9 @@ export const CATEGORY_DUPLICATE_MESSAGE = 'Une catégorie porte déjà ce nom.';
           @if (categories().length === 0) {
             <app-status-message kind="empty" message="Aucune catégorie pour le moment." />
           } @else {
-            <ul class="divide-y divide-line rounded-md border border-line">
+            <ul class="rows">
               @for (category of categories(); track category.id) {
-                <li class="flex flex-wrap items-center gap-2 p-3">
+                <li class="flex flex-wrap items-center gap-2 py-2.5">
                   @if (editingId() === category.id) {
                     <form
                       class="flex flex-1 flex-wrap items-start gap-2"
@@ -115,7 +110,7 @@ export const CATEGORY_DUPLICATE_MESSAGE = 'Une catégorie porte déjà ce nom.';
                       </button>
                     </form>
                   } @else {
-                    <span class="flex-1 font-medium">{{ category.name }}</span>
+                    <span class="min-w-0 flex-1 font-medium break-words">{{ category.name }}</span>
                     @if (confirmId() === category.id) {
                       <span class="text-sm">Supprimer cette catégorie ?</span>
                       <button

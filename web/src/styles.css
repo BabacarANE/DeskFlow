@@ -1,93 +1,295 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Workbench · theme: Cobalt (palette of SPEC section 10) · enrichment: none · nav: N3 side-rail · footer: none · design-system: design.md · designed-as-app */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 */
 @import 'tailwindcss';
 @import './styles/tokens.css';
 @import '@angular/cdk/overlay-prebuilt.css';
+@import './styles/shell.css';
+
+html,
+body {
+  overflow-x: clip;
+}
 
 body {
   margin: 0;
-  background: var(--color-surface);
+  background: var(--tint-ground);
   color: var(--color-ink);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.55;
 }
 
+/* The ring appears at once: outline is never part of a transition. */
 :focus-visible {
-  outline: 3px solid var(--color-ink);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
+/* The default placeholder (text colour at half opacity) falls below 4.5:1. */
+::placeholder {
+  color: var(--color-ink-muted);
+}
+
+/* Below 16 px, iOS zooms the page when a field takes the focus. Unlayered: it beats utilities. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+  /* The larger text keeps its room in narrow lists. */
+  select {
+    padding-inline: 0.5rem;
+  }
+}
+
 /*
- * Local theme scope (theme preview). The derived tints are declared on :root, so a container that
- * overrides --color-primary / --color-surface / --color-accent must re-declare them to follow.
- * The five variables themselves are written inline on the container, never on :root.
+ * Local theme scope (theme preview). The derived tints are re-declared for it in tokens.css; the
+ * five variables themselves are written inline on the container, never on :root. Use --tint-* here:
+ * the --color-* aliases of an inline theme are resolved on :root (troubleshooting 019).
  */
 .theme-scope {
-  --tint-primary: color-mix(in srgb, var(--color-primary) 22%, white);
-  --tint-card: color-mix(in srgb, var(--color-surface) 35%, white);
-  --tint-line: color-mix(in srgb, var(--color-ink) 18%, var(--color-surface));
-  background: var(--color-surface);
+  background: var(--tint-ground);
   color: var(--color-ink);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, text-decoration-color;
+    transition-duration: 130ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  input[type='radio'],
+  input[type='checkbox'] {
+    flex: none;
+    accent-color: var(--color-ink);
+  }
+
+  code {
+    font-family: var(--font-mono);
+  }
 }
 
 /* Shared building blocks. Colours only come from the palette variables. */
 @layer components {
+  /* Page structure: hairlines before boxes. */
+  .page {
+    @apply flex min-w-0 flex-col gap-6;
+  }
+  .page-header {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line pb-4;
+  }
+  .page-title {
+    @apply font-display text-2xl font-semibold leading-tight tracking-[-0.02em];
+  }
+  .section {
+    @apply min-w-0 space-y-4 border-t border-line pt-5;
+  }
+  .section-title {
+    @apply font-display text-[1.0625rem] font-semibold leading-snug tracking-[-0.02em];
+  }
+  /* A panel, for what really is a box of its own. */
   .card {
-    @apply rounded-lg border border-line bg-card p-4 sm:p-6;
+    @apply rounded-panel border border-line bg-card p-4 sm:p-5;
+  }
+  /* A list separated by rules. */
+  .rows {
+    @apply divide-y divide-line border-y border-line;
   }
 
+  /* Machine readout: ticket numbers, dates, counters. */
+  .mono {
+    @apply font-mono text-[0.8125rem] tabular-nums;
+  }
+  .meta {
+    @apply font-mono text-xs tabular-nums text-ink-muted;
+  }
+
+  /* Tertiary action: an underlined link. */
+  .link {
+    @apply cursor-pointer underline decoration-line-strong decoration-1 underline-offset-4 hover:decoration-ink hover:decoration-2 active:bg-primary-soft;
+  }
+  .back-link {
+    @apply inline-flex min-h-11 items-center self-start whitespace-nowrap text-sm font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink hover:decoration-2 active:bg-primary-soft lg:min-h-8;
+  }
+
+  /* Buttons: one line, 44 px for touch, 40 px from 1024 px. */
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium no-underline;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent px-4 py-1 text-sm font-medium no-underline lg:min-h-10;
+  }
+  .btn:active:not(:disabled):not([aria-disabled='true']) {
+    translate: 0 1px;
   }
   .btn[aria-disabled='true'],
   .btn:disabled {
-    @apply cursor-not-allowed opacity-60;
+    @apply cursor-not-allowed opacity-55;
   }
   /* The single accent button of a screen. */
   .btn-accent {
     @apply bg-accent text-(--on-accent);
   }
+  .btn-accent:hover:not(:disabled):not([aria-disabled='true']) {
+    border-color: var(--tint-accent-edge);
+  }
   .btn-secondary {
-    @apply border-line bg-card text-ink hover:bg-primary-soft;
+    @apply border-line-strong bg-card text-ink;
+  }
+  .btn-secondary:hover:not(:disabled):not([aria-disabled='true']) {
+    @apply border-ink bg-primary-soft;
   }
   .btn-small {
-    @apply min-h-9 px-3 py-1;
+    @apply px-3;
   }
 
+  /* Forms: visible label above, 1 px border in every state, message under the field. */
+  .label {
+    @apply mb-1 block text-sm font-medium leading-5;
+  }
+  .hint {
+    @apply mt-1.5 text-[0.8125rem] text-ink-muted;
+  }
   .field {
-    @apply min-h-11 w-full rounded-md border border-line bg-card px-3 py-2 text-ink;
+    @apply min-h-11 w-full min-w-0 rounded-md border border-line-strong bg-card px-3 py-2 text-ink lg:min-h-10;
+  }
+  .field:hover:not(:disabled) {
+    @apply border-ink;
+  }
+  .field:disabled,
+  .field[aria-disabled='true'] {
+    @apply cursor-not-allowed opacity-55;
+  }
+  .field.ng-invalid.ng-touched,
+  .field.ng-invalid.ng-dirty,
+  .field[aria-invalid='true'] {
+    @apply border-ink bg-primary-soft;
+  }
+  textarea.field {
+    @apply min-h-24 resize-y leading-relaxed;
+  }
+  /* A square mark rather than a colour: the accent stays reserved for urgency. */
+  .field-error {
+    @apply mt-1.5 flex items-baseline gap-2 text-sm font-medium;
+  }
+  .field-error::before {
+    content: '';
+    @apply size-2 flex-none rotate-45 bg-ink;
   }
 
+  /* Messages: a status is tinted, an error is framed in ink. */
+  .notice {
+    @apply rounded-md border border-line bg-primary-soft px-3 py-2.5 text-sm font-medium break-words;
+  }
+  .notice[role='alert'] {
+    @apply border-ink;
+  }
+
+  /* Badges: text first, colour and shape only reinforce it. */
   .badge {
-    @apply inline-block rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-ink;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-transparent bg-primary-soft px-2 text-xs font-medium leading-5 text-ink;
   }
   .badge-muted {
-    @apply border border-line bg-surface text-ink-muted;
+    @apply border-line bg-ground text-ink-muted;
   }
-
   .badge-primary {
     @apply bg-primary text-(--on-primary);
   }
   .badge-outline {
-    @apply border border-ink bg-card;
+    @apply border-ink bg-card text-ink;
   }
   /* Urgent priority and SLA alerts: the only small uses of the accent besides the main button. */
   .badge-accent {
     @apply bg-accent text-(--on-accent);
   }
+  /* Status mark: diamond, dot, ring, half or square, on top of the written status. */
+  .badge-status::before {
+    content: '';
+    @apply size-2 flex-none rounded-full border border-current bg-current;
+  }
+  .badge-status[data-status='New']::before {
+    @apply rotate-45 rounded-none;
+  }
+  .badge-status[data-status='Pending']::before {
+    @apply bg-transparent;
+  }
+  .badge-status[data-status='Resolved']::before {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+  .badge-status[data-status='Closed']::before {
+    @apply rounded-none;
+  }
 
+  /* Tables: ruled, mono small-capital headers; only the container scrolls (troubleshooting 026). */
   .table-wrap {
     @apply relative overflow-x-auto;
   }
   .table {
     @apply w-full border-collapse text-left text-sm;
   }
-  .table th {
-    @apply border-b border-line px-3 py-2 font-semibold;
+  .table thead th {
+    @apply whitespace-nowrap border-b border-line-strong px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-muted;
+  }
+  .table tbody th {
+    @apply border-b border-line px-3 py-3 text-left font-semibold;
   }
   .table td {
-    @apply border-b border-line px-3 py-2 align-middle;
+    @apply border-b border-line px-3 py-3 align-middle;
+  }
+  .table tbody tr:hover {
+    @apply bg-hover;
+  }
+
+  .shadow-float {
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Placeholder bars of a loading list; shown after a short delay so quick loads do not flash. */
+  .skeleton {
+    animation: skeleton-in 150ms 150ms both;
+  }
+  .skeleton > span {
+    @apply block border-b border-line py-3.5;
+  }
+  .skeleton > span::before {
+    content: '';
+    @apply block h-3 w-3/4 rounded-sm bg-line;
+  }
+  .skeleton > span:nth-child(2)::before {
+    @apply w-1/2;
+  }
+  .skeleton > span:nth-child(3)::before {
+    @apply w-2/3;
+  }
+}
+
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    /*
+     * `none`, not a near-zero duration: that would give every element a transition on `all`, so the
+     * drawer would still be hidden when the focus is moved into it.
+     */
+    transition: none !important;
   }
 }
