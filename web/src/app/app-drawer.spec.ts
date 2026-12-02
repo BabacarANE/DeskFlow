@@ -272,6 +272,8 @@ describe('App, mobile drawer', () => {
       rem(small, /\.shell-header\s*\{[^}]*\bheight:\s*([\d.]+)rem/),
     );
     expect(wide).toMatch(/html\s*\{\s*scroll-padding-top:\s*0;/);
+    // Inside the bar the margin would make the page jump (it is always on screen).
+    expect(small).toMatch(/html:has\(\.shell-header :focus\)\s*\{\s*scroll-padding-top:\s*0;/);
   });
 
   it('moves focus to the content with the skip link, without following its address', () => {

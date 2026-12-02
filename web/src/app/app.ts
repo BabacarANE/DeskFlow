@@ -126,7 +126,8 @@ export class App {
     const open = !this.drawerOpen();
     this.menuOpen.set(open);
     if (open) {
-      this.focusAfterRender(() => this.drawer()?.nativeElement.querySelector('a'));
+      // The drawer is fixed and still sliding in: scrolling it into view would move the page.
+      this.focusAfterRender(() => this.drawer()?.nativeElement.querySelector('a'), true);
     }
   }
 
@@ -204,7 +205,10 @@ export class App {
   }
 
   /** The target only becomes focusable once the view has followed the drawer state. */
-  private focusAfterRender(target: () => HTMLElement | null | undefined): void {
-    afterNextRender(() => target()?.focus(), { injector: this.injector });
+  private focusAfterRender(
+    target: () => HTMLElement | null | undefined,
+    preventScroll = false,
+  ): void {
+    afterNextRender(() => target()?.focus({ preventScroll }), { injector: this.injector });
   }
 }
