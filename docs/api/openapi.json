@@ -1427,7 +1427,7 @@
             "bearer": []
           }
         ],
-        "summary": "TenantAdmin : remplace les trois couleurs (format #RRGGBB, 422 sinon) ; renvoie des avertissements non bloquants (accent à moins de 3:1 de contraste avec la surface)",
+        "summary": "TenantAdmin : remplace les trois couleurs (format #RRGGBB, et surface de clarté OKLab d'au moins 86 %, 422 sinon) ; renvoie des avertissements non bloquants (accent à moins de 3:1 de contraste avec la surface)",
         "requestBody": {
           "required": true,
           "content": {

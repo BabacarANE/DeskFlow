@@ -34,10 +34,14 @@ public sealed class ThemeRequestValidator : AbstractValidator<ThemeRequest>
 {
     private const string Message = "Couleur invalide : format #RRGGBB attendu.";
 
+    private const string TooDark = "La couleur de fond est trop sombre : choisissez une couleur plus claire (clarté d'au moins 86 %), sinon le texte devient illisible.";
+
     public ThemeRequestValidator()
     {
         RuleFor(x => x.ColorPrimary).Must(ColorContrast.IsHex).WithMessage(Message);
-        RuleFor(x => x.ColorSurface).Must(ColorContrast.IsHex).WithMessage(Message);
+        RuleFor(x => x.ColorSurface).Cascade(CascadeMode.Stop)
+            .Must(ColorContrast.IsHex).WithMessage(Message)
+            .Must(ColorContrast.IsLightEnoughForSurface).WithMessage(TooDark);
         RuleFor(x => x.ColorAccent).Must(ColorContrast.IsHex).WithMessage(Message);
     }
 }

@@ -20,6 +20,42 @@ public class ColorContrastTests
     public void Relative_luminance_follows_the_WCAG_weights(string color, double expected) =>
         Assert.Equal(expected, ColorContrast.RelativeLuminance(color), 4);
 
+    [Theory]
+    [InlineData("#000000", 0.0)]
+    [InlineData("#FFFFFF", 1.0)]
+    [InlineData("#808080", 0.5999)]
+    public void Oklab_lightness_matches_reference_values(string color, double expected) =>
+        Assert.Equal(expected, ColorContrast.OklabLightness(color), 3);
+
+    [Theory]
+    [InlineData("#F4F7FA", true)]
+    [InlineData("#f4f7fa", true)]
+    [InlineData("#E6DFD3", true)]
+    [InlineData("#FFFFFF", true)]
+    [InlineData("#101418", false)]
+    [InlineData("#808080", false)]
+    [InlineData("#12345", false)]
+    [InlineData(null, false)]
+    public void Surface_lightness_accepts_light_colors_only(string? color, bool expected) =>
+        Assert.Equal(expected, ColorContrast.IsLightEnoughForSurface(color));
+
+    [Fact]
+    public void Surface_lightness_boundary_is_checked_on_both_sides()
+    {
+        string Gray(int v) => $"#{v:X2}{v:X2}{v:X2}";
+        var firstLight = Enumerable.Range(0, 256).First(v => ColorContrast.OklabLightness(Gray(v)) >= ColorContrast.MinimumSurfaceLightness);
+
+        Assert.True(firstLight is > 0 and < 255);
+        Assert.True(ColorContrast.IsLightEnoughForSurface(Gray(firstLight)));
+        Assert.False(ColorContrast.IsLightEnoughForSurface(Gray(firstLight - 1)));
+        Assert.InRange(ColorContrast.OklabLightness(Gray(firstLight)) - ColorContrast.MinimumSurfaceLightness, 0, 0.01);
+        Assert.Equal(0.86, ColorContrast.MinimumSurfaceLightness);
+    }
+
+    [Fact]
+    public void Defaults_surface_passes_the_lightness_rule() =>
+        Assert.True(ColorContrast.IsLightEnoughForSurface(Desk.Core.Domain.ThemeDefaults.ColorSurface));
+
     [Fact]
     public void The_ratio_is_symmetric_and_ignores_the_case_of_the_hex_digits()
     {

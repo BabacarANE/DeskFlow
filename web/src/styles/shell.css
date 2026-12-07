@@ -19,9 +19,17 @@
   color: var(--color-ink);
 }
 
-/* Keeps a focused element clear of the sticky top bar (3.5rem), at any text size. */
+/*
+ * Keeps a focused element clear of the sticky top bar (3.5rem), at any text size. Not for the bar
+ * itself: it is always on screen, and the margin would make the page jump up when the focus enters
+ * it (closing the menu or the notifications, Tab).
+ */
 html {
   scroll-padding-top: 4rem;
+}
+
+html:has(.shell-header :focus) {
+  scroll-padding-top: 0;
 }
 
 .shell-header {

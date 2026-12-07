@@ -310,7 +310,7 @@ Texte principal `#14212B`, texte secondaire `#5B6B79`. Sur le bleu ciel, le text
 
 - Trois champs : `ColorPrimary` (discrète, défaut bleu ciel), `ColorSurface` (discrète, défaut blanc nuage), `ColorAccent` (qui claque, défaut rouge ambré).
 - L'écran de réglage affiche la consigne : "Choisissez deux couleurs discrètes et une couleur qui claque."
-- Validation côté API et côté front : format `#RRGGBB` ; la couleur de texte (`on-*`) bascule automatiquement entre foncé et blanc selon le contraste calculé (WCAG) ; avertissement non bloquant si l'accent a moins de 3:1 de contraste avec la surface.
+- Validation côté API et côté front : format `#RRGGBB` ; la surface doit avoir une clarté OKLab d'au moins 0,86 (refus 422 sinon : le mode sombre est hors MVP, et la couleur affichée est toujours la couleur choisie) ; la couleur de texte (`on-*`) bascule automatiquement entre foncé et blanc selon le contraste calculé (WCAG) ; avertissement non bloquant si l'accent a moins de 3:1 de contraste avec la surface.
 - Application : `GET /me` renvoie le thème, le front écrit les variables CSS sur `:root` (`--color-primary`, `--color-surface`, `--color-accent`, `--on-primary`, `--on-accent`) et dérive les teintes avec `color-mix()`. Aucun hex en dur dans les composants, aucune recompilation.
 - L'écran de réglage propose un aperçu en direct (mini liste de tickets et un bouton) et un bouton "Réinitialiser".
 - Le mode sombre est hors MVP.
